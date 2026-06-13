@@ -1,0 +1,40 @@
+# ConfigMap을 환경변수로 주입하는 방식 예제 (busybox에서 env 출력)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: env-demo
+  labels:
+    app: env-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: env-demo
+  template:
+    metadata:
+      labels:
+        app: env-demo
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.36
+          # 컨테이너 시작 시 환경변수를 찍고 1시간 대기
+          command: ["/bin/sh", "-c"]
+          args:
+            - 'echo "LOG_LEVEL=$LOG_LEVEL"; echo "GREETING=$APP_GREETING"; sleep 3600'
+          env:
+            # 개별 key를 골라서 환경변수로 주입
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: demo-config
+                  key: LOG_LEVEL
+            - name: APP_GREETING
+              valueFrom:
+                configMapKeyRef:
+                  name: demo-config
+                  key: APP_GREETING
+          # envFrom을 쓰면 ConfigMap의 모든 key를 한 번에 환경변수로 주입 가능
+          # envFrom:
+          #   - configMapRef:
+          #       name: demo-config

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>blog-app 진행 정리 (블로그 본문)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, sans-serif;
+    background: #fff; color: #2b2b2b; line-height: 1.85; font-size: 16px;
+    -webkit-font-smoothing: antialiased; margin: 0;
+  }
+  .post-body { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+  .post-body h2 {
+    font-size: 24px; font-weight: 800; letter-spacing: -0.6px; color: #1a1a1a;
+    margin: 52px 0 18px; padding-bottom: 12px; border-bottom: 1px solid #eee;
+  }
+  .post-body h3 { font-size: 18px; font-weight: 700; color: #222; margin: 34px 0 10px; }
+  .post-body p { color: #3d3d3d; margin-bottom: 16px; letter-spacing: -0.2px; }
+  .post-body ul { margin: 0 0 16px 4px; padding-left: 20px; color: #3d3d3d; }
+  .post-body li { margin-bottom: 7px; }
+  .post-body b { color: #111; font-weight: 700; }
+  .post-body a { color: #2b6cb0; }
+  code {
+    background: #f4f5f7; color: #c7254e; padding: 2px 6px; border-radius: 4px;
+    font-family: 'D2Coding', 'Consolas', monospace; font-size: 13.5px;
+  }
+  .note {
+    border-left: 4px solid #cbd5e0; background: #f7fafc;
+    padding: 14px 18px; margin: 20px 0; color: #4a5568; font-size: 15px; border-radius: 0 6px 6px 0;
+  }
+  .note.oops { border-left-color: #e8a33d; background: #fdf6ec; }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; }
+  th, td { border: 1px solid #e6e6e6; padding: 11px 14px; text-align: left; vertical-align: top; }
+  th { background: #fafafa; font-weight: 700; color: #333; }
+  td.k { font-family: 'D2Coding','Consolas',monospace; color: #2b6cb0; white-space: nowrap; }
+  .flow {
+    background: #1e2228; color: #c9d1d9; border-radius: 8px; padding: 16px 18px;
+    font-family: 'D2Coding','Consolas',monospace; font-size: 13px; line-height: 1.65;
+    white-space: pre; overflow-x: auto; margin: 18px 0;
+  }
+  .flow .c1 { color: #79c0ff; } .flow .c2 { color: #7ee787; } .flow .c3 { color: #ffa657; } .flow .dim { color: #8b949e; }
+  .timeline { margin: 18px 0; }
+  .tl { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; align-items: baseline; }
+  .tl:last-child { border-bottom: none; }
+  .tl .st { flex-shrink: 0; width: 56px; font-size: 12px; font-weight: 700; }
+  .tl .st.done { color: #2f9e5f; }
+  .tl .st.now  { color: #2b6cb0; }
+  .tl .st.todo { color: #b0b0b0; }
+  .tl .tt { font-weight: 700; color: #222; }
+  .tl .td { color: #777; font-size: 14px; }
+  .pills { margin: 6px 0 4px; }
+  .pill { display: inline-block; background: #f0f3f7; color: #4a6785; border: 1px solid #e3e8ef;
+    padding: 3px 11px; border-radius: 20px; font-size: 13px; margin: 4px 5px 4px 0; }
+  hr { border: none; border-top: 1px solid #eee; margin: 40px 0; }
+</style>
+</head>
+<body>
+
+<div class="post-body">
+
+  <p>쿠버네티스 공부하려고 잡은 프로젝트임. 근데 막상 k8s에 올리려니까 <b>올릴 앱이 없어서</b> 블로그 하나를 처음부터 만들고 있음. Spring Boot 백엔드 + React 프론트 + MySQL 조합. 한 번에 다 하면 머리 터지니까 단계 쪼개서 진행 중이고, 지금 대략 절반쯤 왔음. 까먹기 전에 어디까지 했나 정리해둠.</p>
+
+  <div class="note">전체 목표는 결국 <b>"이 앱을 쿠버네티스에 제대로 배포하는 것"</b>임. 지금 만드는 백엔드/프론트는 "배포할 진짜 앱"을 마련하는 과정이라고 보면 됨.</div>
+
+  <h2>전체 계획이랑 지금 위치</h2>
+  <div class="timeline">
+    <div class="tl"><span class="st done">완료</span><div><span class="tt">1. 백엔드 CRUD</span> <span class="td">— 글/카테고리/태그, 계층 구조, 예외 처리, MySQL 연동</span></div></div>
+    <div class="tl"><span class="st done">완료</span><div><span class="tt">2. 인증 + 댓글/좋아요</span> <span class="td">— JWT 로그인, 작성자 권한, 댓글, 좋아요 토글</span></div></div>
+    <div class="tl"><span class="st done">완료</span><div><span class="tt">4. React 프론트</span> <span class="td">— 화면 붙임 (순서 바꿔서 먼저 함)</span></div></div>
+    <div class="tl"><span class="st now">다음</span><div><span class="tt">3. Redis 캐시 + 검색</span> <span class="td">— 좋아요 카운트 캐싱, 글 검색</span></div></div>
+    <div class="tl"><span class="st todo">예정</span><div><span class="tt">5. Docker화</span> <span class="td">— 이미지 만들고 compose로 한 방에</span></div></div>
+    <div class="tl"><span class="st todo">★목표</span><div><span class="tt">6. 쿠버네티스 배포</span> <span class="td">— 이게 진짜 하고 싶었던 거</span></div></div>
+    <div class="tl"><span class="st todo">선택</span><div><span class="tt">7. Helm 차트</span> <span class="td">— 여유되면</span></div></div>
+  </div>
+  <p>보면 알겠지만 <b>3번을 건너뛰고 4번(프론트)부터 했음.</b> 이유는 단순함 — API만 있으니까 PowerShell로 찔러보는 거 말곤 눈에 보이는 게 없어서 답답했음. 화면 붙이니까 확실히 동기부여 됨.</p>
+
+  <h2>1단계 — 백엔드부터 (CRUD)</h2>
+  <p>제일 먼저 글 쓰고 읽고 수정하고 지우는 기본기부터 만들었음. Spring 하면 나오는 그 표준 계층 구조 그대로임.</p>
+  <div class="flow"><span class="c1">Controller</span>(요청 받음) → <span class="c2">Service</span>(로직) → <span class="c3">Repository</span>(DB) → MySQL
+   <span class="dim">JSON↔DTO 변환        트랜잭션·변환        쿼리 자동생성</span></div>
+  <p>처음엔 이게 왜 이렇게 층층이 나뉘어 있나 싶었는데, 만들다 보니 각자 역할이 딱 정해져 있어서 오히려 헷갈릴 게 없었음. 특히 신기했던 거:</p>
+  <ul>
+    <li><b>Repository</b>는 인터페이스만 쓰고 구현을 안 해도 됨. <code>JpaRepository</code> 상속하면 <code>save</code>, <code>findById</code> 같은 게 그냥 생김. <code>findByTitleContaining</code>처럼 <b>메서드 이름만 지어도 쿼리가 만들어짐</b>. 이거 처음 보고 좀 놀람.</li>
+    <li><b>DTO</b>랑 <b>Entity</b>를 굳이 나누는 이유 — Entity는 DB 그대로라 비밀번호 같은 것도 다 들었음. 그걸 그대로 응답에 내보내면 안 되니까 필요한 것만 담는 DTO로 갈아끼우는 거였음.</li>
+    <li>수정할 때 <code>save()</code>를 안 불러도 값만 바꾸면 알아서 UPDATE 나감 (<b>더티 체킹</b>). 이건 좀 마법 같았음.</li>
+  </ul>
+
+  <h2>2단계 — 로그인 (JWT)</h2>
+  <p>여기가 제일 빡셌음. Spring Security가 의존성만 추가해도 모든 API를 잠가버려서, 처음엔 멀쩡하던 게 다 401 떠서 당황함. 설정(SecurityConfig)으로 "여긴 열고 여긴 막고"를 직접 정해줘야 풀림.</p>
+  <div class="flow">로그인 → <span class="c2">JWT 토큰</span> 발급 → 클라가 저장 → 매 요청에 헤더로 들고 옴
+      → 필터가 토큰 검사 → "아 이 사람이 보낸 거구나" 인증 처리</div>
+  <p>JWT가 뭔지 개념만 알다가 직접 짜보니까 감이 왔음. 토큰이 <code>헤더.내용.서명</code> 세 조각인데, <b>내용은 그냥 Base64라 누구나 까볼 수 있고</b>(그래서 비번 같은 거 넣으면 안 됨), 대신 서명이 있어서 <b>내용을 바꾸면 바로 들통남</b>. 세션이랑 다르게 서버가 상태를 안 들고 있어서 나중에 k8s에서 Pod 여러 개 띄울 때 유리하다는 것도 이제 이해됨.</p>
+  <p>이것저것 붙임:</p>
+  <ul>
+    <li>비밀번호는 <b>BCrypt</b>로 암호화해서 저장 (평문 절대 X)</li>
+    <li>글/댓글에 <b>작성자</b> 박고, <b>본인 것만 수정·삭제</b> 가능하게 (남의 거 건드리면 403)</li>
+    <li>댓글, 좋아요(토글 — 누르면 좋아요 또 누르면 취소)</li>
+  </ul>
+  <div class="note">401이랑 403 헷갈렸는데 — <b>401은 "너 누군지 모름(로그인 안 됨)", 403은 "누군진 아는데 권한 없음"</b>. 토큰 없이 들어오면 401, 남의 글 지우려 하면 403. 이렇게 정리하니 깔끔했음.</div>
+
+  <h2>4단계 — React로 화면 붙이기</h2>
+  <p>백엔드만 있을 땐 진짜 답답했는데 화면 붙이니까 갑자기 "앱"같아짐. 로그인하고 글 쓰고 댓글 달고 하트 누르는 게 브라우저에서 다 됨.</p>
+  <ul>
+    <li>로그인하면 토큰을 <b>localStorage</b>에 저장해두고, 요청마다 자동으로 헤더에 끼워 보냄 (axios 인터셉터). 매번 손으로 안 넣어도 돼서 편함.</li>
+    <li><b>내 글일 때만</b> 수정/삭제 버튼 보이게 함. 근데 이건 어디까지나 화면상 편의고, <b>진짜 차단은 백엔드가 함</b>. 프론트는 개발자도구로 조작 가능하니까 보안을 프론트에 맡기면 안 된다는 걸 확실히 알게 됨.</li>
+    <li><b>CORS</b> — 프론트(5173)랑 백엔드(8080) 포트가 달라서 브라우저가 요청을 막음. 백엔드에서 "5173은 허용"이라고 풀어줘야 통했음.</li>
+  </ul>
+
+  <h2>중간에 삽질한 거</h2>
+  <p>그냥 술술 된 건 아니고 몇 번 막힘. 기록용으로 남김.</p>
+  <div class="note oops"><b>한글 다 깨져서 멘붕.</b> API로 글 넣었더니 제목이 <code>? ?</code>, 카테고리가 <code>ê°œë°œ</code> 이렇게 나옴. 앱이 고장났나 했는데 — 응답 바이트를 직접 까보니 <b>제목은 멀쩡한 UTF-8이었고 PowerShell이 표시만 잘못한 거</b>였음. 카테고리만 진짜 깨졌었는데 그건 내가 mysql 명령줄로 직접 넣다가 이중 인코딩된 거였음. <code>HEX()</code>로 실제 저장된 바이트 까보고 나서야 원인 잡음. 교훈: 화면 표시 믿지 말고 진짜 데이터를 봐야 함.</div>
+  <div class="note oops"><b>앱이 안 죽음.</b> 코드 고치고 재시작하는데 자꾸 "포트 8080 이미 쓰는 중"이라고 뜸. 알고보니 종료 명령이 gradle만 멈추고 자식 자바 프로세스는 살아있었음. 포트 잡고 있는 PID 직접 찾아서 죽임.</div>
+
+  <h2>앞으로 할 거</h2>
+
+  <h3>3. Redis 캐시 + 검색</h3>
+  <p>좋아요 개수를 매번 DB에서 세는 대신 Redis에 캐싱하는 거. 그리고 글 검색(<code>MATCH ... AGAINST</code>) 붙이기. 성능 얘기가 본격적으로 나오는 단계임.</p>
+
+  <h3>5. Docker화</h3>
+  <p>백엔드/프론트 각각 이미지로 굽고, <code>docker-compose</code>로 backend + frontend + mysql + redis를 한 방에 띄우게 만들 거임. "내 노트북에선 되는데요" 방지 + k8s 가기 전 필수 단계.</p>
+
+  <h3 style="color:#b5651d;">6. 쿠버네티스 배포 ★</h3>
+  <p>사실상 이거 하려고 시작한 거임. 지금까지 만든 걸 클러스터에 올림.</p>
+  <table>
+    <thead><tr><th>리소스</th><th>뭐하는 애</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Deployment + Service</td><td>backend / frontend / redis Pod 굴리고 내부 통신</td></tr>
+      <tr><td class="k">StatefulSet + PVC</td><td>MySQL (데이터 안 날아가게)</td></tr>
+      <tr><td class="k">Secret / ConfigMap</td><td>비번·시크릿 / 설정 주입</td></tr>
+      <tr><td class="k">Ingress</td><td><code>/api/*</code>는 백엔드, 나머지는 프론트로 라우팅</td></tr>
+      <tr><td class="k">HPA</td><td>트래픽 늘면 Pod 자동으로 늘리기 (오토스케일)</td></tr>
+    </tbody>
+  </table>
+  <p>마지막엔 부하 줘서 진짜로 Pod가 자동으로 늘어나는지 보고 싶음. 이게 되면 목표 달성임.</p>
+
+  <h3>7. Helm (여유되면)</h3>
+  <p>위에서 만든 k8s 설정 파일들이 흩어져 있을 텐데, 그걸 차트 하나로 묶고 환경별(dev/prod)로 나누는 거. 선택사항이라 시간 남으면 함.</p>
+
+  <hr>
+
+  <h2>여기까지 배운 거 (태그로)</h2>
+  <p>백엔드</p>
+  <div class="pills">
+    <span class="pill">계층 구조</span><span class="pill">DI</span><span class="pill">JPA / ORM</span><span class="pill">DTO vs Entity</span><span class="pill">Optional</span><span class="pill">더티 체킹</span><span class="pill">전역 예외 처리</span>
+  </div>
+  <p>인증/보안</p>
+  <div class="pills">
+    <span class="pill">JWT 구조</span><span class="pill">세션 vs 토큰</span><span class="pill">BCrypt</span><span class="pill">Security 필터</span><span class="pill">401 vs 403</span><span class="pill">CORS</span>
+  </div>
+  <p>프론트 / 기타</p>
+  <div class="pills">
+    <span class="pill">SPA 라우팅</span><span class="pill">조건부 렌더링</span><span class="pill">axios 인터셉터</span><span class="pill">Docker(MySQL)</span><span class="pill">인코딩 디버깅</span>
+  </div>
+
+  <p style="margin-top:24px;">정리하고 보니 생각보다 많이 했음. 다음은 Redis 아니면 바로 Docker 갈 듯. 이어서 또 씀.</p>
+
+</div>
+
+</body>
+</html>

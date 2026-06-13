@@ -1,0 +1,46 @@
+# 비밀 값
+*.secret.yaml
+*.secret.yml
+.env
+.env.*
+secrets/
+
+# kubeconfig
+kubeconfig
+*.kubeconfig
+
+# Helm: 패키징 결과물 + 다운로드된 서브차트만 제외 (우리 차트 charts/blog-app 은 커밋)
+*.tgz
+charts/*/charts/
+**/Chart.lock
+
+# Node / 프론트엔드
+node_modules/
+dist/
+
+# Gradle / 백엔드 빌드
+.gradle/
+build/
+bin/
+
+# 업로드된 파일 (로컬 dev)
+uploads/
+apps/blog-app/backend/uploads/
+
+# 브레인스토밍 비주얼 컴패니언 (로컬 임시)
+.superpowers/
+
+# Claude Code 로컬 설정 (개인용)
+.claude/settings.local.json
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 로그
+*.log

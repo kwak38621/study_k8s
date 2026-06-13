@@ -1,0 +1,62 @@
+# blog-app 전체 스택을 한 번에 실행
+#  실행:  docker compose up --build
+#  종료:  docker compose down   (데이터 유지)  /  down -v (볼륨까지 삭제)
+services:
+
+  # ── MySQL ──
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpw
+      MYSQL_DATABASE: blog
+      MYSQL_USER: blog
+      MYSQL_PASSWORD: blogpw
+    ports:
+      - "3307:3306"               # 호스트 3307 → 컨테이너 3306
+    volumes:
+      - mysql-data:/var/lib/mysql # 데이터 영속 (컨테이너 지워도 보존)
+    healthcheck:                  # backend가 "MySQL 준비됨"을 기다리게 하는 검사
+      test: ["CMD", "mysqladmin", "ping", "-ublog", "-pblogpw"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ── Redis (캐시) ──
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  # ── 백엔드 (Spring Boot) ──
+  backend:
+    build: ./backend                # ./backend/Dockerfile로 이미지 빌드
+    environment:
+      # application.yml 값을 환경변수로 덮어씀 (Spring relaxed binding)
+      #  DB 주소가 localhost가 아니라 컨테이너 이름 'mysql' (compose 내부 네트워크)
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/blog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Seoul
+      SPRING_DATASOURCE_USERNAME: blog
+      SPRING_DATASOURCE_PASSWORD: blogpw
+      JWT_SECRET: docker-secret-change-me-this-must-be-at-least-32-bytes-long
+      REDIS_HOST: redis            # compose 내부 DNS로 redis 컨테이너 연결
+      UPLOAD_DIR: /data/uploads    # 업로드 파일 저장 경로 (볼륨에 마운트 → 영속)
+    volumes:
+      - uploads-data:/data/uploads # 컨테이너 재시작해도 업로드 파일 유지
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy  # MySQL 헬스체크 통과 후 시작
+      redis:
+        condition: service_started
+
+  # ── 프론트엔드 (React → nginx) ──
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"                   # 호스트 5173 → nginx 80 (기존 CORS 허용 주소와 동일)
+    depends_on:
+      - backend
+
+volumes:
+  mysql-data:
+  uploads-data:

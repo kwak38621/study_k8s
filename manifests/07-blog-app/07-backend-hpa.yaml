@@ -1,0 +1,22 @@
+# ── HPA: 백엔드 오토스케일 ──
+#  CPU 평균 사용률이 50%를 넘으면 Pod를 자동으로 늘림 (최대 5개), 한가하면 줄임(최소 1개)
+#  동작하려면 metrics-server가 클러스터에 설치돼 있어야 함 (CPU 사용량 수집기)
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: backend-hpa
+  namespace: blog
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: backend
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50

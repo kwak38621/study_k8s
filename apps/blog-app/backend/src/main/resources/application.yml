@@ -1,0 +1,53 @@
+# 블로그 백엔드 설정
+spring:
+  application:
+    name: blog-app
+
+  datasource:
+    url: jdbc:mysql://localhost:3307/blog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Seoul
+    username: blog
+    password: blogpw
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # Redis 연결 (캐시 저장소). 환경변수로 호스트 덮어쓰기 가능 (compose/k8s에선 'redis')
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  jpa:
+    hibernate:
+      # 개발: 엔티티 변경 시 테이블 자동 갱신. 운영에선 validate/none 권장
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+    show-sql: true
+    open-in-view: false
+
+  # 업로드 파일 최대 크기
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+server:
+  port: 8080
+
+# 업로드 파일 저장 위치 (dev: 로컬 폴더 / 컨테이너·k8s: 볼륨 경로를 UPLOAD_DIR로 주입)
+app:
+  upload-dir: ${UPLOAD_DIR:uploads}
+
+# JWT 설정
+#  secret: 토큰 서명용 비밀키 (HS256은 최소 32바이트 필요). 운영에선 반드시 환경변수로!
+#          ${ENV:기본값} 문법 → JWT_SECRET 환경변수 있으면 그걸, 없으면 개발용 기본값 사용
+#  expiration-ms: 토큰 유효시간 (밀리초). 3600000 = 1시간
+jwt:
+  secret: "${JWT_SECRET:dev-secret-change-me-this-must-be-at-least-32-bytes-long}"
+  expiration-ms: 3600000
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace

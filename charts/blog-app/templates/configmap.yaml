@@ -1,0 +1,8 @@
+# 백엔드 비민감 설정 (DB 주소, Redis 호스트)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+data:
+  SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/{{ .Values.mysql.database }}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Seoul"
+  REDIS_HOST: "redis"

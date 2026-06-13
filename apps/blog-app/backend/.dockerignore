@@ -1,0 +1,6 @@
+# 이미지에 안 넣을 것들 (빌드 산출물·로컬 캐시)
+build/
+.gradle/
+*.log
+.idea/
+.vscode/

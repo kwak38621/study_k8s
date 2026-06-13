@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>blog-app 백엔드 구조 (현재까지)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, sans-serif;
+    background: #0f1419; color: #e6e6e6; padding: 28px; line-height: 1.6;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { color: #4fc3f7; font-size: 28px; margin-bottom: 6px; }
+  .sub { color: #888; font-size: 13px; margin-bottom: 28px; }
+  h2 { color: #ffd54f; font-size: 19px; margin: 32px 0 14px; border-left: 4px solid #ffd54f; padding-left: 10px; }
+
+  .card {
+    border: 1px solid #2a3441; border-radius: 10px; background: #1a1f29;
+    padding: 20px 24px; margin-bottom: 20px;
+  }
+
+  /* 레이어 스택 */
+  .layer {
+    border-radius: 8px; padding: 14px 18px; margin: 0 auto 6px; max-width: 640px;
+    position: relative; border: 1px solid;
+  }
+  .layer .role { font-size: 12px; opacity: .8; }
+  .layer .cls { font-family: 'Consolas', monospace; font-size: 14px; font-weight: bold; margin-top: 3px; }
+  .layer .note { font-size: 11.5px; opacity: .7; margin-top: 4px; }
+  .l-controller { background: #102733; border-color: #4fc3f7; }
+  .l-controller .cls { color: #4fc3f7; }
+  .l-service    { background: #2a1830; border-color: #ab47bc; }
+  .l-service .cls { color: #ce93d8; }
+  .l-repo       { background: #16261a; border-color: #66bb6a; }
+  .l-repo .cls { color: #81c784; }
+  .l-db         { background: #2a2310; border-color: #ffd54f; }
+  .l-db .cls { color: #ffd54f; }
+  .arrow { text-align: center; color: #607d8b; font-size: 18px; margin: 2px 0; }
+  .arrow small { font-size: 11px; color: #546e7a; }
+
+  /* API 표 */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  th, td { border: 1px solid #2a3441; padding: 9px 12px; text-align: left; }
+  th { background: #16202b; color: #ffd54f; }
+  .m { font-family: 'Consolas', monospace; font-weight: bold; }
+  .m-post { color: #81c784; } .m-get { color: #4fc3f7; }
+  .m-put { color: #ffd54f; } .m-del { color: #ff8a80; }
+  code { background: #2a3441; color: #ffd54f; padding: 1px 6px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 12px; }
+
+  /* ERD */
+  .erd { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+  .entity { border: 1px solid #2a3441; border-radius: 8px; background: #0f1419; min-width: 200px; overflow: hidden; }
+  .entity .ehead { background: #263238; color: #4fc3f7; font-family: 'Consolas', monospace; font-weight: bold; padding: 8px 12px; font-size: 14px; }
+  .entity ul { list-style: none; padding: 8px 12px; font-family: 'Consolas', monospace; font-size: 12.5px; }
+  .entity li { padding: 2px 0; color: #cfd8dc; }
+  .entity li .pk { color: #ffd54f; } .entity li .fk { color: #81c784; }
+  .rel { align-self: center; color: #b0bec5; font-size: 12px; text-align: center; }
+  .rel b { color: #ce93d8; display:block; font-size: 15px; }
+
+  .flow { font-family: 'Consolas', monospace; font-size: 12.5px; color: #b3e5fc; white-space: pre; overflow-x: auto; line-height: 1.5; }
+  .done { color: #66bb6a; } .todo { color: #607d8b; }
+  .badge { display:inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; background:#1b3a1f; color:#81c784; border:1px solid #2e7d32; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧱 blog-app 백엔드 구조</h1>
+  <div class="sub">현재까지 구현 완료 — Post CRUD 전 계층 + 전역 예외 처리 · <span class="badge">컴파일 통과</span></div>
+
+  <!-- 1. 레이어 -->
+  <h2>1. 계층 구조 (요청이 위→아래로 흐른다)</h2>
+  <div class="card">
+    <div class="layer l-controller">
+      <div class="role">① HTTP 입구 · @RestController</div>
+      <div class="cls">PostController</div>
+      <div class="note">JSON↔DTO 변환, @Valid 검증, 상태코드 응답 · 로직 X</div>
+    </div>
+    <div class="arrow">▼ <small>postService.create(dto)</small></div>
+    <div class="layer l-service">
+      <div class="role">② 비즈니스 로직 · @Service @Transactional</div>
+      <div class="cls">PostService</div>
+      <div class="note">DTO↔Entity 변환, 트랜잭션, 카테고리·태그 조합, 더티 체킹</div>
+    </div>
+    <div class="arrow">▼ <small>postRepository.save(post)</small></div>
+    <div class="layer l-repo">
+      <div class="role">③ DB 접근 · JpaRepository (구현체 자동 생성)</div>
+      <div class="cls">PostRepository · CategoryRepository · TagRepository</div>
+      <div class="note">메서드 이름만으로 쿼리 자동 생성 (findByCategory_Id 등)</div>
+    </div>
+    <div class="arrow">▼ <small>SQL</small></div>
+    <div class="layer l-db">
+      <div class="role">④ 데이터베이스</div>
+      <div class="cls">MySQL — blog</div>
+      <div class="note">posts · categories · tags · post_tags</div>
+    </div>
+  </div>
+
+  <!-- 2. ERD -->
+  <h2>2. 데이터 모델 (ERD)</h2>
+  <div class="card">
+    <div class="erd">
+      <div class="entity">
+        <div class="ehead">Post</div>
+        <ul>
+          <li><span class="pk">🔑 id</span> : Long</li>
+          <li>title : String</li>
+          <li>content : TEXT</li>
+          <li><span class="fk">🔗 category_id</span> : FK</li>
+          <li>createdAt / updatedAt</li>
+        </ul>
+      </div>
+      <div class="rel"><b>N : 1</b>ManyToOne<br>(FetchType.LAZY)</div>
+      <div class="entity">
+        <div class="ehead">Category</div>
+        <ul>
+          <li><span class="pk">🔑 id</span> : Long</li>
+          <li>name : String (unique)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="erd" style="margin-top:20px;">
+      <div class="entity">
+        <div class="ehead">Post</div>
+        <ul><li><span class="pk">🔑 id</span></li></ul>
+      </div>
+      <div class="rel"><b>N : M</b>ManyToMany<br>via post_tags</div>
+      <div class="entity" style="background:#161b14;">
+        <div class="ehead" style="color:#81c784;">post_tags (조인테이블)</div>
+        <ul>
+          <li><span class="fk">post_id</span> : FK → Post</li>
+          <li><span class="fk">tag_id</span> : FK → Tag</li>
+        </ul>
+      </div>
+      <div class="rel"><b>M : N</b></div>
+      <div class="entity">
+        <div class="ehead">Tag</div>
+        <ul>
+          <li><span class="pk">🔑 id</span> : Long</li>
+          <li>name : String (unique)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. REST API -->
+  <h2>3. REST API (PostController)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>메서드</th><th>URL</th><th>동작</th><th>성공 코드</th></tr></thead>
+      <tbody>
+        <tr><td class="m m-post">POST</td><td><code>/api/posts</code></td><td>글 생성</td><td>201 Created</td></tr>
+        <tr><td class="m m-get">GET</td><td><code>/api/posts</code></td><td>전체 조회</td><td>200 OK</td></tr>
+        <tr><td class="m m-get">GET</td><td><code>/api/posts/{id}</code></td><td>단건 조회</td><td>200 OK</td></tr>
+        <tr><td class="m m-put">PUT</td><td><code>/api/posts/{id}</code></td><td>수정</td><td>200 OK</td></tr>
+        <tr><td class="m m-del">DELETE</td><td><code>/api/posts/{id}</code></td><td>삭제</td><td>204 No Content</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 4. 예외 처리 -->
+  <h2>4. 전역 예외 처리 (@RestControllerAdvice)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>상황</th><th>예외</th><th>응답</th></tr></thead>
+      <tbody>
+        <tr><td>글/카테고리 없음</td><td><code>NotFoundException</code></td><td>404 NOT_FOUND</td></tr>
+        <tr><td>입력 검증 실패</td><td><code>MethodArgumentNotValidException</code></td><td>400 + 필드별 사유</td></tr>
+        <tr><td>그 외 오류</td><td><code>Exception</code></td><td>500 INTERNAL_ERROR</td></tr>
+      </tbody>
+    </table>
+    <div class="flow" style="margin-top:14px;">예시) POST /api/posts 에서 title 비움 →
+{
+  "code": "VALIDATION_FAILED",
+  "message": "입력값 검증에 실패했습니다.",
+  "fieldErrors": { "title": "제목은 빈 값일 수 없습니다." }
+}</div>
+  </div>
+
+  <!-- 5. 생성 흐름 -->
+  <h2>5. 글 생성(create) 한 번의 흐름</h2>
+  <div class="card">
+    <div class="flow">[클라이언트] POST /api/posts  { title, content, categoryId, tagNames }
+      │
+      ▼  PostController.create()  ── @Valid 검증 통과 → DTO
+      │
+      ▼  PostService.create()
+      │     1. categoryRepository.findById(id).orElseThrow()   ← 없으면 404
+      │     2. new Post(title, content, category)              ← DTO → Entity
+      │     3. resolveTags(): 태그 있으면 재사용, 없으면 생성
+      │     4. postRepository.save(post)
+      │     5. PostResponse.from(saved)                        ← Entity → DTO
+      │
+      ▼  201 Created  { id, title, content, categoryName, tagNames, createdAt }</div>
+  </div>
+
+  <!-- 6. 진행 상황 -->
+  <h2>6. Phase 1 진행 상황</h2>
+  <div class="card">
+    <div class="flow"><span class="done">[x] 엔티티      Post · Category · Tag</span>
+<span class="done">[x] DTO         PostCreateRequest · PostUpdateRequest · PostResponse · ErrorResponse</span>
+<span class="done">[x] Repository  PostRepository · CategoryRepository · TagRepository</span>
+<span class="done">[x] Service     PostService (CRUD + 트랜잭션)</span>
+<span class="done">[x] Controller  PostController (REST API 5개)</span>
+<span class="done">[x] 예외 처리   GlobalExceptionHandler (404/400/500)</span>
+<span class="todo">[ ] DB 연결     로컬 MySQL(blog, 3307) 실행 ← 다음 차례</span>
+<span class="todo">[ ] 검증        앱 실행 후 curl/Postman으로 CRUD 동작 확인</span></div>
+  </div>
+</div>
+</body>
+</html>

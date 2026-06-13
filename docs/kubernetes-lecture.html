@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Kubernetes 입문 강의자료</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, sans-serif;
+    background: #0f1419;
+    color: #e6e6e6;
+    padding: 30px;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  .page { max-width: 960px; margin: 0 auto 40px; }
+
+  /* 표지 */
+  .cover {
+    text-align: center;
+    padding: 60px 30px;
+    border: 1px solid #2a3441;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1a1f29 0%, #18222a 100%);
+    margin-bottom: 40px;
+  }
+  .cover h1 { color: #4fc3f7; font-size: 36px; margin-bottom: 12px; }
+  .cover .chapter {
+    color: #ffd54f;
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  .cover .goals {
+    text-align: left;
+    display: inline-block;
+    background: #0f1419;
+    border-left: 3px solid #4fc3f7;
+    padding: 16px 24px;
+    margin-top: 16px;
+  }
+  .cover .goals h3 { color: #4fc3f7; font-size: 14px; margin-bottom: 8px; }
+  .cover .goals li { color: #ccc; font-size: 13px; margin-left: 18px; }
+
+  /* 섹션 */
+  .section {
+    margin-bottom: 36px;
+    border: 1px solid #2a3441;
+    border-radius: 12px;
+    padding: 28px;
+    background: #1a1f29;
+    page-break-inside: avoid;
+  }
+  .section-tag {
+    display: inline-block;
+    background: #4fc3f7;
+    color: #0f1419;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+  .section-tag.practice { background: #66bb6a; color: #fff; }
+  .section-tag.effect { background: #ffd54f; color: #0f1419; }
+  .section-tag.warn { background: #ff7043; color: #fff; }
+  .section h2 { color: #4fc3f7; font-size: 22px; margin-bottom: 8px; }
+  .section h3 { color: #ffd54f; font-size: 16px; margin-top: 20px; margin-bottom: 10px; }
+  .section p { color: #ccc; font-size: 14px; margin-bottom: 10px; }
+  .section ul, .section ol { margin-left: 20px; margin-bottom: 10px; color: #ccc; font-size: 14px; }
+  .section li { margin-bottom: 4px; }
+
+  pre {
+    background: #0a0e13;
+    border-left: 3px solid #66bb6a;
+    padding: 14px 18px;
+    border-radius: 6px;
+    font-family: 'Consolas', monospace;
+    font-size: 13px;
+    color: #b3e5fc;
+    margin: 12px 0;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  pre.yaml { border-left-color: #ff7043; color: #ffe0b2; }
+  code {
+    background: #2a3441;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Consolas', monospace;
+    font-size: 13px;
+    color: #ffd54f;
+  }
+
+  .callout {
+    border-left: 4px solid #4fc3f7;
+    background: #16202b;
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin: 16px 0;
+    font-size: 13px;
+    color: #ccc;
+  }
+  .callout.danger { border-left-color: #ff5252; background: #2a1818; }
+  .callout.tip { border-left-color: #66bb6a; background: #182a1c; }
+  .callout b { color: #fff; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  th, td { border: 1px solid #2a3441; padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: #16202b; color: #ffd54f; }
+  td.good { color: #81c784; }
+  td.bad { color: #ff8a80; }
+
+  .step {
+    border: 1px solid #2a3441;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 14px 0;
+    background: #16202b;
+  }
+  .step-title { color: #66bb6a; font-weight: bold; font-size: 14px; margin-bottom: 6px; }
+  .step-desc { color: #aaa; font-size: 13px; margin-bottom: 8px; }
+  .expected {
+    border-top: 1px dashed #2a3441;
+    margin-top: 10px;
+    padding-top: 8px;
+    color: #b3e5fc;
+    font-size: 12px;
+  }
+  .expected b { color: #ffd54f; }
+
+  .diagram {
+    background: #0f1419;
+    border: 1px dashed #2a3441;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 16px 0;
+    font-family: 'Consolas', monospace;
+    font-size: 12px;
+    color: #b3e5fc;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .footer {
+    text-align: center;
+    color: #555;
+    font-size: 12px;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #2a3441;
+  }
+
+  /* 인쇄용 */
+  @media print {
+    body { background: #fff; color: #000; padding: 0; }
+    .cover, .section { background: #fff; border: 1px solid #ccc; color: #000; page-break-inside: avoid; }
+    .cover { background: #f5f5f5; }
+    .section h2 { color: #0277bd; }
+    .section h3 { color: #c77800; }
+    .section p, .section ul, .section ol, .section li { color: #333; }
+    .cover h1 { color: #0277bd; }
+    .cover .chapter { color: #c77800; }
+    .cover .goals { background: #fff; border-left-color: #0277bd; }
+    .cover .goals h3 { color: #0277bd; }
+    .cover .goals li { color: #333; }
+    pre { background: #f5f5f5; color: #000; border-left-color: #2e7d32; }
+    pre.yaml { color: #5d4037; border-left-color: #d84315; }
+    code { background: #eee; color: #c77800; }
+    .callout { background: #f5f5f5; color: #333; }
+    .callout.danger { background: #ffebee; }
+    .callout.tip { background: #e8f5e9; }
+    .callout b { color: #000; }
+    th { background: #fafafa; color: #c77800; }
+    th, td { border-color: #ccc; }
+    td.good { color: #2e7d32; }
+    td.bad { color: #c62828; }
+    .step { background: #fafafa; border-color: #ccc; }
+    .step-title { color: #2e7d32; }
+    .step-desc { color: #555; }
+    .expected { color: #0277bd; border-top-color: #ccc; }
+    .expected b { color: #c77800; }
+    .diagram { background: #fafafa; color: #333; border-color: #ccc; }
+    .footer { color: #888; border-top-color: #ccc; }
+    .page { page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+<!-- 표지 -->
+<div class="cover">
+  <div class="chapter">PHASE 0 · OVERVIEW</div>
+  <h1>☸️ Kubernetes 입문</h1>
+  <p style="color:#aaa; font-size:14px;">컨테이너 오케스트레이션의 표준 이해하기</p>
+  <div class="goals">
+    <h3>📚 학습 목표</h3>
+    <ul>
+      <li>k8s가 "왜" 등장했는지 — 어떤 문제를 풀기 위한 도구인지 설명한다</li>
+      <li>컨트롤 플레인 / 노드 / Pod 같은 핵심 구성요소의 역할을 이해한다</li>
+      <li>"선언형(Declarative)" 패러다임이 무엇인지 체감한다</li>
+      <li>로컬 클러스터에 nginx를 띄우고 외부에서 접근해본다</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 1. 이론 -->
+<div class="section">
+  <span class="section-tag">1. 이론</span>
+  <h2>Kubernetes가 뭐고 왜 필요한가</h2>
+
+  <h3>📖 한 줄 정의</h3>
+  <p>
+    <b>컨테이너를 여러 대 서버에 자동으로 배포·운영·복구해주는 오케스트레이션 플랫폼.</b>
+  </p>
+
+  <h3>🤔 왜 등장했나 — 컨테이너만으론 부족한 이유</h3>
+  <p>Docker 가 컨테이너 패키징 문제를 풀어줬지만, <b>운영 환경의 현실</b>은 더 복잡하다:</p>
+  <ul>
+    <li>컨테이너가 죽으면? 누가 다시 띄우나</li>
+    <li>트래픽 늘면? 누가 늘리고 줄이나</li>
+    <li>새 버전 배포할 때? 어떻게 무중단으로?</li>
+    <li>서버 10대 중 한 대가 꺼지면? 그 위의 컨테이너는?</li>
+    <li>컨테이너끼리 통신은 어떻게? IP가 매번 바뀌는데?</li>
+  </ul>
+  <p>→ 이걸 사람이 손으로 하기 어려우니, <b>"원하는 상태(desired state)를 선언하면, 시스템이 알아서 맞춰주는"</b> 도구가 필요했다. 그게 Kubernetes.</p>
+
+  <h3>🏗️ 구조 다이어그램</h3>
+  <div class="diagram">
+[Kubernetes Cluster]
+ ┌─────────────────────────────────────────────────────────┐
+ │  Control Plane (대뇌)                                   │
+ │  ├── API Server   ← kubectl 명령이 여기로 들어옴        │
+ │  ├── Scheduler    ← "어느 노드에 Pod 띄울지" 결정       │
+ │  ├── Controller   ← "원하는 상태 vs 현재 상태" 비교/조정│
+ │  └── etcd         ← 클러스터 모든 상태를 저장하는 DB    │
+ │                                                         │
+ │  Worker Nodes (손발 = 실제 서버들)                      │
+ │  ┌───────────────┐  ┌───────────────┐  ┌─────────────┐  │
+ │  │ Node 1        │  │ Node 2        │  │ Node 3      │  │
+ │  │  ├ kubelet    │  │  ├ kubelet    │  │  ├ kubelet  │  │
+ │  │  ├ kube-proxy │  │  ├ kube-proxy │  │  ├ kube-prx │  │
+ │  │  └ Pod, Pod...│  │  └ Pod, Pod...│  │  └ Pod...   │  │
+ │  └───────────────┘  └───────────────┘  └─────────────┘  │
+ └─────────────────────────────────────────────────────────┘
+  </div>
+
+  <h3>🧩 꼭 알아야 할 핵심 오브젝트</h3>
+  <table>
+    <thead>
+      <tr><th>오브젝트</th><th>역할</th><th>비유</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>Pod</b></td><td>컨테이너 1개 이상을 묶은 최소 배포 단위</td><td>"하나의 작은 박스"</td></tr>
+      <tr><td><b>ReplicaSet</b></td><td>Pod를 N개 유지</td><td>"항상 박스 3개 유지해"</td></tr>
+      <tr><td><b>Deployment</b></td><td>ReplicaSet을 관리 + 롤링 업데이트</td><td>"버전 바꿀 때 천천히 교체"</td></tr>
+      <tr><td><b>Service</b></td><td>Pod 무리에 고정된 접근점(IP/DNS) 제공</td><td>"전화 대표번호"</td></tr>
+      <tr><td><b>Ingress</b></td><td>외부 HTTP 트래픽을 Service로 라우팅</td><td>"건물 정문"</td></tr>
+      <tr><td><b>ConfigMap / Secret</b></td><td>설정값 / 비밀값 주입</td><td>"환경별 설정파일"</td></tr>
+      <tr><td><b>Volume (PV/PVC)</b></td><td>영속 데이터 저장소</td><td>"외장 하드"</td></tr>
+    </tbody>
+  </table>
+
+  <h3>💡 핵심 패러다임: 선언형(Declarative)</h3>
+  <div class="callout tip">
+    <b>명령형:</b> "Pod 만들어라" → "그 Pod를 띄워라" → "죽으면 다시 띄워라" (사람이 다 지시)
+    <br><b>선언형:</b> "이 앱 Pod 3개가 항상 떠 있어야 한다" 라고 <b>원하는 상태</b>만 적으면, k8s 컨트롤러가 알아서 비교하고 맞춤.
+    <br>→ YAML 파일이 곧 "원하는 상태 명세서". 이게 GitOps, IaC, 자동 복구의 토대가 됨.
+  </div>
+</div>
+
+</div> <!-- /page -->
+
+
+<div class="page">
+
+<!-- 2. 실습 -->
+<div class="section">
+  <span class="section-tag practice">2. 실습</span>
+  <h2>로컬 클러스터에 nginx 띄워보기</h2>
+
+  <h3>🛠️ 사전 준비</h3>
+  <ul>
+    <li>Docker Desktop 의 Kubernetes 활성화 <b>또는</b> <code>minikube start</code> / <code>kind create cluster</code></li>
+    <li><code>kubectl</code> 설치 — 클러스터에 명령 보내는 CLI</li>
+    <li>확인: <code>kubectl get nodes</code> 로 노드 1개 이상 보이면 OK</li>
+  </ul>
+
+  <h3>📂 사용할 매니페스트 (이미 레포에 있음)</h3>
+  <pre>manifests/
+├── 01-pod/pod-nginx.yaml              # Pod 1개
+├── 02-deployment/deployment-nginx.yaml # Pod 여러개 + 자동 복구
+└── 03-service/service-nginx.yaml       # 외부 노출</pre>
+
+  <h3>🧪 실습 단계</h3>
+
+  <div class="step">
+    <div class="step-title">STEP 1 · 클러스터 헬스 체크</div>
+    <div class="step-desc">노드가 떠있는지 확인.</div>
+    <pre>kubectl get nodes
+kubectl cluster-info</pre>
+    <div class="expected">
+      <b>예상 결과:</b> 노드 상태 <code>Ready</code>, control plane URL 출력.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title">STEP 2 · Pod 1개 띄우기 (가장 원시적인 단위)</div>
+    <div class="step-desc">"이 컨테이너 하나만 돌려달라"는 최소 단위.</div>
+    <pre>kubectl apply -f manifests/01-pod/pod-nginx.yaml
+kubectl get pods
+kubectl describe pod nginx-pod</pre>
+    <div class="expected">
+      <b>예상 결과:</b> Pod STATUS=Running, 이벤트 로그에 "Pulling image → Started container" 흐름이 보임.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title">STEP 3 · Pod 강제로 죽여보기 (자동 복구 체감)</div>
+    <div class="step-desc">단일 Pod 는 죽으면 끝 — 자동 복구가 안 됨.</div>
+    <pre>kubectl delete pod nginx-pod
+kubectl get pods</pre>
+    <div class="expected">
+      <b>예상 결과:</b> Pod 가 사라지고 끝. → 그래서 Deployment 가 필요한 것!
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title">STEP 4 · Deployment 로 띄우기 (자동 복구)</div>
+    <div class="step-desc">"항상 N개를 유지해줘" 라고 선언.</div>
+    <pre>kubectl apply -f manifests/02-deployment/deployment-nginx.yaml
+kubectl get deploy,rs,pods
+
+# 이번엔 Pod 하나 죽여봐도...
+kubectl delete pod -l app=nginx --field-selector=status.phase=Running | head -1
+kubectl get pods -w   # Ctrl+C 로 멈춤</pre>
+    <div class="expected">
+      <b>예상 결과:</b> Pod 가 죽자마자 새 Pod 가 자동으로 뜸 → ReplicaSet 컨트롤러가 "현재=2, 원하는=3" 차이를 감지하고 즉시 보충.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title">STEP 5 · Service 로 외부 노출</div>
+    <div class="step-desc">Pod IP 는 매번 바뀌니까, 고정된 진입점이 필요.</div>
+    <pre>kubectl apply -f manifests/03-service/service-nginx.yaml
+kubectl get svc
+
+# NodePort 라면 (Docker Desktop 기준):
+curl http://localhost:&lt;NodePort&gt;</pre>
+    <div class="expected">
+      <b>예상 결과:</b> nginx 의 기본 welcome 페이지 HTML 응답. Pod 가 여러 개여도 Service 가 알아서 분배함(로드밸런싱).
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title">STEP 6 · 스케일 변경 (선언형 체감)</div>
+    <pre>kubectl scale deploy nginx-deployment --replicas=5
+kubectl get pods</pre>
+    <div class="expected">
+      <b>예상 결과:</b> Pod 가 즉시 5개로 늘어남. → "원하는 상태"를 바꾸기만 하면 시스템이 알아서 맞춤.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title">STEP 7 · 정리</div>
+    <pre>kubectl delete -f manifests/03-service/service-nginx.yaml
+kubectl delete -f manifests/02-deployment/deployment-nginx.yaml</pre>
+  </div>
+</div>
+
+</div> <!-- /page -->
+
+
+<div class="page">
+
+<!-- 3. 기대효과 -->
+<div class="section">
+  <span class="section-tag effect">3. 기대 효과 / 이점</span>
+  <h2>k8s 도입하면 뭐가 달라지나</h2>
+
+  <h3>🆚 전통적 방식 vs k8s</h3>
+  <table>
+    <thead>
+      <tr><th>상황</th><th>전통적 방식 (VM, bare-metal)</th><th>Kubernetes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>앱 죽었을 때</td>
+        <td class="bad">알람 → 사람이 ssh → 재시작</td>
+        <td class="good">자동 재시작 (selfHealing)</td>
+      </tr>
+      <tr>
+        <td>트래픽 급증</td>
+        <td class="bad">서버 증설 발주 → 수일</td>
+        <td class="good">HPA로 수초 내 Pod 추가</td>
+      </tr>
+      <tr>
+        <td>새 버전 배포</td>
+        <td class="bad">중단 → 교체 → 재시작</td>
+        <td class="good">롤링 업데이트로 무중단</td>
+      </tr>
+      <tr>
+        <td>서버 1대 고장</td>
+        <td class="bad">그 위의 앱 전부 다운</td>
+        <td class="good">다른 노드로 자동 이동</td>
+      </tr>
+      <tr>
+        <td>설정/비밀값 관리</td>
+        <td class="bad">서버마다 파일 복붙</td>
+        <td class="good">ConfigMap / Secret 중앙 관리</td>
+      </tr>
+      <tr>
+        <td>환경 일치</td>
+        <td class="bad">dev ≠ stg ≠ prod (드리프트)</td>
+        <td class="good">YAML 동일, 환경별 값만 분리</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>🎯 실무에서 얻는 구체적 이점</h3>
+  <ul>
+    <li><b>운영 자동화</b> — 자동 복구, 자동 스케일, 자동 롤백 → 운영 인력이 적어도 됨.</li>
+    <li><b>리소스 효율</b> — 한 노드에 여러 앱을 빽빽하게 — VM 대비 밀도 ↑.</li>
+    <li><b>이식성</b> — 같은 YAML 로 AWS, GCP, 온프레미스, 로컬 모두 동작.</li>
+    <li><b>표준화된 운영 언어</b> — Pod, Service, Deployment 만 알면 어디서든 통함. 팀원 교체 비용 ↓.</li>
+    <li><b>생태계</b> — Helm, ArgoCD, Prometheus 등 표준 도구들이 즉시 연동됨.</li>
+  </ul>
+
+  <h3>🧠 핵심 통찰</h3>
+  <div class="callout tip">
+    <b>k8s의 본질은 "선언형 + 컨트롤 루프"</b>다.
+    <br>YAML로 원하는 상태를 적어두면, 컨트롤러가 끊임없이 "현재 상태 vs 원하는 상태"를 비교하면서 자동으로 맞춰준다.
+    <br>이 단순한 패턴이 자동 복구, 무중단 배포, GitOps, 오토스케일링 같은 모든 운영 기능의 토대가 된다.
+  </div>
+</div>
+
+<!-- 4. 주의사항 -->
+<div class="section">
+  <span class="section-tag warn">4. 주의사항 / 함정</span>
+  <h2>k8s 가 만능은 아니다</h2>
+
+  <ol>
+    <li>
+      <b>학습 곡선이 가파르다.</b>
+      <br>Pod 띄우는 건 쉽지만, 네트워킹/스토리지/RBAC/오토스케일링까지 가면 한참 걸림.
+    </li>
+    <li>
+      <b>작은 서비스엔 과한 도구일 수 있다.</b>
+      <br>트래픽 작고 인스턴스 1-2개면 Docker Compose 나 PaaS 가 더 간단함.
+    </li>
+    <li>
+      <b>운영 비용(인프라 + 인지비용)이 든다.</b>
+      <br>관리형(GKE, EKS) 써도 비용↑, 자체 구축은 더 복잡.
+    </li>
+    <li>
+      <b>"k8s 가 자동으로 다 해준다"는 환상.</b>
+      <br>YAML 잘못 쓰면 똑같이 장애남. 자동 복구는 "잘 정의된 상태"에 한해서만 동작.
+    </li>
+    <li>
+      <b>스테이트풀 워크로드는 신중하게.</b>
+      <br>DB 같은 영속 데이터는 StatefulSet + 안정적 스토리지 백엔드가 필요 — 초보에겐 까다로움.
+    </li>
+    <li>
+      <b>보안은 별도 작업.</b>
+      <br>RBAC, NetworkPolicy, Pod Security, Secret 암호화 — 기본값만으론 부족함.
+    </li>
+  </ol>
+</div>
+
+<!-- 5. 다음 단계 -->
+<div class="section">
+  <span class="section-tag">5. 학습 로드맵</span>
+  <h2>여기서 어디로 갈 것인가</h2>
+
+  <h3>🛤️ study_k8s 레포의 학습 경로</h3>
+  <table>
+    <thead>
+      <tr><th>Phase</th><th>주제</th><th>핵심 키워드</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>1</b></td>
+        <td>핵심 오브젝트</td>
+        <td>Pod / Deployment / Service / ConfigMap / Secret / Ingress / Volume</td>
+      </tr>
+      <tr>
+        <td><b>2</b></td>
+        <td>운영 스택</td>
+        <td>Helm, CI/CD (GitHub Actions), Prometheus + Grafana, 로깅</td>
+      </tr>
+      <tr>
+        <td><b>3</b></td>
+        <td>실전 시나리오</td>
+        <td>HPA, 무중단 배포(Blue/Green/Canary), ArgoCD, 장애 주입</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>💡 학습 팁</h3>
+  <ul>
+    <li><b>YAML 부터 손에 익혀라</b> — kubectl run 같은 명령형보다 <code>apply -f</code> 위주로.</li>
+    <li><b>kubectl explain</b> 을 적극 활용 — 모든 필드의 의미를 CLI에서 바로 확인 가능.</li>
+    <li><b>일부러 망가뜨려봐라</b> — Pod 죽이고, 노드 끄고, Service 잘못 설정해보기. 복구 과정에서 진짜 이해가 옴.</li>
+    <li><b>공식 문서가 최고</b> — kubernetes.io/docs 가 압도적으로 정확하고 친절함.</li>
+  </ul>
+</div>
+
+<div class="footer">
+  study_k8s · Phase 0 · Kubernetes Overview
+</div>
+
+</div> <!-- /page -->
+
+</body>
+</html>

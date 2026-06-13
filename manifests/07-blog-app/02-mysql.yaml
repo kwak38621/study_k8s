@@ -1,0 +1,77 @@
+# ── MySQL: StatefulSet + Headless Service + PVC ──
+#  Deployment 대신 StatefulSet을 쓰는 이유:
+#   - 안정적인 네트워크 이름(mysql-0)과 전용 영속 볼륨이 필요한 "상태가 있는" 앱이라서
+#  Headless Service(clusterIP: None): 로드밸런싱 없이 Pod에 직접 DNS(mysql) 연결
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  namespace: blog
+spec:
+  clusterIP: None        # headless → DNS 'mysql'이 Pod로 직접 연결
+  selector:
+    app: mysql
+  ports:
+    - port: 3306
+      targetPort: 3306
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+  namespace: blog
+spec:
+  serviceName: mysql      # 위 headless service와 연결
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          # 한글 깨짐 방지: 서버 기본 문자셋을 utf8mb4로
+          args:
+            - "--character-set-server=utf8mb4"
+            - "--collation-server=utf8mb4_0900_ai_ci"
+          envFrom:
+            - secretRef:
+                name: mysql-secret      # Secret의 모든 키를 환경변수로 주입
+          ports:
+            - containerPort: 3306
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+          # 준비 확인: mysqladmin ping 성공해야 트래픽 받음
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -ublog -p$MYSQL_PASSWORD"]
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -ublog -p$MYSQL_PASSWORD"]
+            initialDelaySeconds: 45
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "512Mi"
+            limits:
+              memory: "1Gi"
+  # PVC 템플릿: Pod마다 전용 영속 볼륨 자동 생성 (Pod 재시작/삭제해도 데이터 유지)
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 2Gi

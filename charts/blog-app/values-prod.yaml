@@ -1,0 +1,17 @@
+# ── 운영 환경 오버라이드 ──
+#  사용: helm install blog charts/blog-app -n blog --create-namespace -f charts/blog-app/values-prod.yaml
+#  ⚠️ 실제 운영이라면 비밀번호/시크릿은 여기 적지 말고 --set 또는 시크릿관리도구로 주입
+backend:
+  replicas: 2
+  resources:
+    requests: { cpu: "300m", memory: "512Mi" }
+    limits: { memory: "1Gi" }
+frontend:
+  replicas: 2
+mysql:
+  storage: 10Gi
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPU: 60

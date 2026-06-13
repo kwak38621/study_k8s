@@ -1,0 +1,12 @@
+# 업로드 이미지 영속 저장용 PVC
+#  ⚠️ ReadWriteOnce → 백엔드 Pod 1개만 마운트 가능. 백엔드를 여러 replica로 늘리려면
+#     ReadWriteMany 스토리지(NFS 등)나 오브젝트 스토리지(S3)로 가야 함.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uploads-pvc
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: {{ .Values.uploads.storage }}

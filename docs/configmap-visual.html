@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ConfigMap 동작 시각화</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, sans-serif;
+    background: #0f1419;
+    color: #e6e6e6;
+    padding: 30px;
+    min-height: 100vh;
+  }
+  h1 { color: #4fc3f7; margin-bottom: 8px; }
+  .subtitle { color: #888; margin-bottom: 30px; font-size: 14px; }
+
+  .stage {
+    margin-bottom: 40px;
+    border: 1px solid #2a3441;
+    border-radius: 12px;
+    padding: 24px;
+    background: #1a1f29;
+  }
+  .stage h2 {
+    color: #ffd54f;
+    margin-bottom: 8px;
+    font-size: 18px;
+  }
+  .stage-desc {
+    color: #aaa;
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  /* 클러스터/노드/Pod 박스 */
+  .cluster {
+    border: 2px dashed #4fc3f7;
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+  }
+  .cluster::before {
+    content: "클러스터 (Kubernetes Cluster)";
+    position: absolute;
+    top: -12px; left: 20px;
+    background: #1a1f29;
+    padding: 0 10px;
+    color: #4fc3f7;
+    font-size: 12px;
+  }
+
+  .node {
+    border: 2px solid #66bb6a;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 12px;
+    position: relative;
+  }
+  .node::before {
+    content: "노드 (Node = 서버 1대)";
+    position: absolute;
+    top: -10px; left: 16px;
+    background: #1a1f29;
+    padding: 0 8px;
+    color: #66bb6a;
+    font-size: 11px;
+  }
+
+  .pods-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .pod {
+    border: 2px solid #ab47bc;
+    border-radius: 8px;
+    padding: 14px;
+    flex: 1;
+    min-width: 240px;
+    background: #221829;
+    position: relative;
+  }
+  .pod::before {
+    content: "Pod";
+    position: absolute;
+    top: -10px; left: 12px;
+    background: #221829;
+    padding: 0 6px;
+    color: #ab47bc;
+    font-size: 11px;
+  }
+  .pod-title { font-weight: bold; color: #ce93d8; margin-bottom: 8px; }
+
+  .container {
+    background: #2a1f2e;
+    border: 1px dashed #ce93d8;
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .container-label {
+    color: #ce93d8;
+    font-size: 10px;
+    margin-bottom: 4px;
+  }
+  .env-line {
+    font-family: 'Consolas', monospace;
+    background: #1a1f29;
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-top: 4px;
+    font-size: 12px;
+    transition: background 0.5s, color 0.5s;
+  }
+  .env-line.changed {
+    background: #2e7d32;
+    color: #fff;
+  }
+  .env-line.stale {
+    background: #4a2c2c;
+    color: #ff8a80;
+  }
+
+  /* ConfigMap 박스 */
+  .configmap {
+    border: 2px solid #ff7043;
+    border-radius: 8px;
+    padding: 14px;
+    background: #2a1d18;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .configmap::before {
+    content: "ConfigMap (클러스터에 저장된 설정값)";
+    position: absolute;
+    top: -10px; left: 12px;
+    background: #1a1f29;
+    padding: 0 8px;
+    color: #ff7043;
+    font-size: 11px;
+  }
+  .cm-line {
+    font-family: 'Consolas', monospace;
+    background: #1a1f29;
+    padding: 6px 10px;
+    border-radius: 4px;
+    margin-top: 4px;
+    font-size: 13px;
+    transition: background 0.5s;
+  }
+  .cm-line.highlight {
+    background: #ff7043;
+    color: #fff;
+  }
+
+  /* 화살표 */
+  .arrow {
+    text-align: center;
+    color: #4fc3f7;
+    font-size: 24px;
+    margin: 8px 0;
+    transition: opacity 0.3s;
+  }
+  .arrow-label {
+    text-align: center;
+    color: #4fc3f7;
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+
+  /* 컨트롤 */
+  .controls {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  button {
+    background: #4fc3f7;
+    color: #0f1419;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    transition: background 0.2s;
+  }
+  button:hover { background: #29b6f6; }
+  button.warn { background: #ff7043; color: #fff; }
+  button.warn:hover { background: #f4511e; }
+  button.success { background: #66bb6a; color: #fff; }
+  button.success:hover { background: #4caf50; }
+
+  .log {
+    margin-top: 12px;
+    background: #0a0e13;
+    border-left: 3px solid #4fc3f7;
+    padding: 10px 14px;
+    font-family: 'Consolas', monospace;
+    font-size: 12px;
+    min-height: 40px;
+    border-radius: 4px;
+    color: #b3e5fc;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #aaa;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid #2a3441;
+    padding: 10px;
+    text-align: left;
+  }
+  th { background: #1a1f29; color: #ffd54f; }
+  td.good { color: #81c784; }
+  td.bad { color: #ff8a80; }
+</style>
+</head>
+<body>
+
+<h1>ConfigMap 동작 시각화</h1>
+<p class="subtitle">버튼을 순서대로 눌러서 단계별로 확인하세요</p>
+
+<!-- STAGE 1: 구조 -->
+<div class="stage">
+  <h2>1️⃣ 전체 구조</h2>
+  <p class="stage-desc">클러스터 안에 노드(서버)가 있고, 노드 안에 Pod, Pod 안에 컨테이너가 있다.</p>
+
+  <div class="cluster">
+    <!-- ConfigMap 은 클러스터 전역 객체 -->
+    <div class="configmap">
+      <div class="cm-line" id="cm-log">LOG_LEVEL = <span id="cm-log-val">debug</span></div>
+      <div class="cm-line">APP_GREETING = "Hello from ConfigMap"</div>
+    </div>
+
+    <div class="node">
+      <div class="pods-row">
+        <div class="pod">
+          <div class="pod-title">env-demo Pod</div>
+          <div class="container">
+            <div class="container-label">busybox 컨테이너 (env 주입 방식)</div>
+            <div class="env-line" id="pod-env-log">LOG_LEVEL=<span id="pod-env-val">(아직 안 떠있음)</span></div>
+          </div>
+        </div>
+
+        <div class="pod">
+          <div class="pod-title">nginx-cm Pod</div>
+          <div class="container">
+            <div class="container-label">nginx 컨테이너 (volume 마운트 방식)</div>
+            <div class="env-line" id="pod-vol-file">/etc/nginx/conf.d/default.conf:<br><span id="pod-vol-val">(아직 안 떠있음)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-color" style="background:#4fc3f7"></span>클러스터</div>
+    <div class="legend-item"><span class="legend-color" style="background:#66bb6a"></span>노드 (서버 1대)</div>
+    <div class="legend-item"><span class="legend-color" style="background:#ab47bc"></span>Pod</div>
+    <div class="legend-item"><span class="legend-color" style="background:#ff7043"></span>ConfigMap</div>
+  </div>
+</div>
+
+<!-- STAGE 2: 시나리오 -->
+<div class="stage">
+  <h2>2️⃣ 시나리오: ConfigMap 수정하면 Pod는 어떻게 될까?</h2>
+  <p class="stage-desc">아래 버튼들을 순서대로 눌러봐.</p>
+
+  <div class="controls">
+    <button class="success" onclick="step1()">① Pod 띄우기 (kubectl apply)</button>
+    <button class="warn" onclick="step2()">② ConfigMap만 수정 (debug → info)</button>
+    <button onclick="step3()">③ Pod 안 값 확인</button>
+    <button class="success" onclick="step4()">④ Pod 재시작 (rollout restart)</button>
+    <button onclick="reset()">🔄 초기화</button>
+  </div>
+
+  <div class="log" id="log">버튼을 눌러보세요...</div>
+</div>
+
+<!-- STAGE 3: 정리 -->
+<div class="stage">
+  <h2>3️⃣ 정리</h2>
+  <table>
+    <thead>
+      <tr><th>방식</th><th>ConfigMap 수정 직후</th><th>반영되려면</th><th>주 용도</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>env</b> (환경변수)</td>
+        <td class="bad">Pod 값 안 바뀜</td>
+        <td>Pod 재시작 필수</td>
+        <td>LOG_LEVEL, DB_HOST 같은 짧은 값</td>
+      </tr>
+      <tr>
+        <td><b>volume</b> (파일)</td>
+        <td class="good">파일은 자동 갱신됨</td>
+        <td>앱이 파일 다시 읽어야 함</td>
+        <td>nginx.conf, application.yaml 같은 설정 파일</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="margin-top:16px; color:#aaa; font-size:13px;">
+    💡 핵심: <b>환경변수는 프로세스 시작할 때 OS가 한 번 박아주는 값</b>이기 때문에,
+    프로세스가 돌고 있는 도중에는 외부에서 바꿀 수 없다.<br>
+    그래서 env 방식은 "ConfigMap 바꿔도 Pod 재시작 안 하면 적용 안 됨"이라는 특성을 가진다.
+  </p>
+</div>
+
+<script>
+  const log = (msg) => {
+    const el = document.getElementById('log');
+    el.innerHTML = msg;
+  };
+
+  function step1() {
+    // Pod 띄우기 — ConfigMap에서 값 복사해서 주입
+    document.getElementById('cm-log').classList.add('highlight');
+    setTimeout(() => {
+      document.getElementById('pod-env-val').textContent = 'debug';
+      document.getElementById('pod-env-log').classList.remove('stale', 'changed');
+      document.getElementById('pod-env-log').classList.add('changed');
+
+      document.getElementById('pod-vol-val').textContent = '(ConfigMap에서 nginx.conf 마운트됨)';
+      document.getElementById('pod-vol-file').classList.add('changed');
+
+      log('✅ Pod 시작 → ConfigMap의 LOG_LEVEL=debug 값이 컨테이너 환경변수로 <b>복사</b>되어 주입됨.');
+      setTimeout(() => {
+        document.getElementById('cm-log').classList.remove('highlight');
+      }, 800);
+    }, 300);
+  }
+
+  function step2() {
+    // ConfigMap 수정
+    document.getElementById('cm-log-val').textContent = 'info';
+    document.getElementById('cm-log').classList.add('highlight');
+    log('⚠️ ConfigMap의 LOG_LEVEL을 <b>info</b>로 수정했음.<br>하지만... 이미 떠있는 Pod 환경변수는?');
+    setTimeout(() => {
+      document.getElementById('cm-log').classList.remove('highlight');
+    }, 1500);
+  }
+
+  function step3() {
+    // Pod 값 확인 — env 는 그대로, volume 은 갱신됨
+    document.getElementById('pod-env-log').classList.remove('changed');
+    document.getElementById('pod-env-log').classList.add('stale');
+
+    // volume 은 자동 갱신 표시
+    document.getElementById('pod-vol-val').textContent = '(파일 내용 자동 갱신됨 — 단, nginx 프로세스는 reload 필요)';
+
+    log('🔍 확인 결과:<br>' +
+        '• <span style="color:#ff8a80">env 방식 Pod</span>: LOG_LEVEL=<b>debug</b> (그대로! 안 바뀜)<br>' +
+        '• <span style="color:#81c784">volume 방식 Pod</span>: 마운트된 파일은 자동 갱신됨<br>' +
+        '→ 환경변수는 프로세스 시작 시 한 번 박힌 값이라 외부에서 못 바꾼다.');
+  }
+
+  function step4() {
+    // Pod 재시작 — 새 ConfigMap 값으로 다시 주입
+    document.getElementById('cm-log').classList.add('highlight');
+    setTimeout(() => {
+      document.getElementById('pod-env-val').textContent = 'info';
+      document.getElementById('pod-env-log').classList.remove('stale');
+      document.getElementById('pod-env-log').classList.add('changed');
+      log('✅ kubectl rollout restart → Pod가 새로 뜨면서 ConfigMap의 현재 값(info)을 다시 복사해서 주입받음.<br>이제 LOG_LEVEL=<b>info</b> 반영 완료.');
+      setTimeout(() => {
+        document.getElementById('cm-log').classList.remove('highlight');
+      }, 800);
+    }, 300);
+  }
+
+  function reset() {
+    document.getElementById('cm-log-val').textContent = 'debug';
+    document.getElementById('pod-env-val').textContent = '(아직 안 떠있음)';
+    document.getElementById('pod-vol-val').textContent = '(아직 안 떠있음)';
+    document.getElementById('pod-env-log').classList.remove('changed', 'stale');
+    document.getElementById('pod-vol-file').classList.remove('changed', 'stale');
+    document.getElementById('cm-log').classList.remove('highlight');
+    log('초기화 완료. 다시 ① 부터 눌러보세요.');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+# 가장 단순한 Pod: nginx 컨테이너 한 개를 띄운다.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+  labels:
+    app: nginx
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27-alpine
+      ports:
+        - containerPort: 80

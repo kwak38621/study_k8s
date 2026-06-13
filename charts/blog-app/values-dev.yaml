@@ -1,0 +1,8 @@
+# ── 개발 환경 오버라이드 ──
+#  사용: helm install blog charts/blog-app -n blog --create-namespace -f charts/blog-app/values-dev.yaml
+backend:
+  replicas: 1
+frontend:
+  replicas: 1
+hpa:
+  enabled: false        # 개발에선 오토스케일 끔 (Pod 1개 고정)

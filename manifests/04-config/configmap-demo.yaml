@@ -1,0 +1,20 @@
+# ConfigMap: 일반 설정값(평문) 모음. key-value와 파일 형태 둘 다 담을 수 있다.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: demo-config
+data:
+  # 단순 key-value (환경변수로 주입하기 좋음)
+  LOG_LEVEL: "debug"
+  APP_GREETING: "Hello from ConfigMap"
+
+  # 파일 형태로 마운트할 nginx 설정 (| 는 줄바꿈 유지)
+  nginx.conf: |
+    server {
+      listen 80;
+      location / {
+        # ConfigMap에서 내려준 커스텀 응답
+        return 200 "served by configmap nginx\n";
+        add_header Content-Type text/plain;
+      }
+    }

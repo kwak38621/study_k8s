@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>백엔드 + AI 활용 개발자 로드맵</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, sans-serif;
+    background: #0f1419;
+    color: #e6e6e6;
+    padding: 30px;
+    line-height: 1.7;
+  }
+  .page { max-width: 1000px; margin: 0 auto 40px; }
+
+  /* ── 표지 ── */
+  .cover {
+    text-align: center;
+    padding: 60px 30px;
+    border: 1px solid #2a3441;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1a1f29 0%, #221829 100%);
+    margin-bottom: 40px;
+  }
+  .cover h1 { color: #4fc3f7; font-size: 36px; margin-bottom: 12px; }
+  .cover .chapter {
+    color: #ffd54f;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  .cover .goals {
+    text-align: left;
+    display: inline-block;
+    background: #0f1419;
+    border-left: 3px solid #4fc3f7;
+    padding: 16px 24px;
+    margin-top: 16px;
+    max-width: 600px;
+  }
+  .cover .goals h3 { color: #4fc3f7; font-size: 14px; margin-bottom: 8px; }
+  .cover .goals li { color: #ccc; font-size: 13px; margin-left: 18px; }
+
+  /* ── 목차 ── */
+  .toc {
+    border: 1px solid #2a3441;
+    border-radius: 12px;
+    padding: 24px 28px;
+    background: #1a1f29;
+    margin-bottom: 40px;
+  }
+  .toc h2 { color: #ffd54f; font-size: 18px; margin-bottom: 12px; }
+  .toc ol { margin-left: 22px; color: #ccc; font-size: 14px; }
+  .toc li { margin-bottom: 4px; }
+  .toc a { color: #4fc3f7; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* ── 섹션 ── */
+  .section {
+    margin-bottom: 36px;
+    border: 1px solid #2a3441;
+    border-radius: 12px;
+    padding: 28px;
+    background: #1a1f29;
+  }
+  .section-num {
+    display: inline-block;
+    background: #4fc3f7;
+    color: #0f1419;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+  .section-num.n2 { background: #ab47bc; color: #fff; }
+  .section-num.n3 { background: #66bb6a; color: #fff; }
+  .section-num.n4 { background: #ff7043; color: #fff; }
+  .section-num.n5 { background: #ffd54f; color: #0f1419; }
+  .section-num.n6 { background: #78909c; color: #fff; }
+  .section-num.n7 { background: #ec407a; color: #fff; }
+
+  .section h2 { color: #4fc3f7; font-size: 24px; margin-bottom: 12px; }
+  .section h3 { color: #ffd54f; font-size: 17px; margin-top: 24px; margin-bottom: 10px; }
+  .section h4 { color: #81c784; font-size: 14px; margin-top: 16px; margin-bottom: 8px; }
+  .section p { color: #ccc; font-size: 14px; margin-bottom: 10px; }
+  .section ul, .section ol { margin-left: 22px; color: #ccc; font-size: 14px; margin-bottom: 10px; }
+  .section li { margin-bottom: 4px; }
+  .section b, .section strong { color: #ffe082; font-weight: bold; }
+
+  pre {
+    background: #0a0e13;
+    border-left: 3px solid #66bb6a;
+    padding: 14px 18px;
+    border-radius: 6px;
+    font-family: 'Consolas', monospace;
+    font-size: 12.5px;
+    color: #b3e5fc;
+    margin: 12px 0;
+    overflow-x: auto;
+    line-height: 1.55;
+    white-space: pre;
+  }
+  pre.java { border-left-color: #ff7043; color: #ffe0b2; }
+  pre.tree { border-left-color: #ab47bc; color: #ce93d8; }
+  code {
+    background: #2a3441;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Consolas', monospace;
+    font-size: 12.5px;
+    color: #ffd54f;
+  }
+
+  .callout {
+    border-left: 4px solid #4fc3f7;
+    background: #16202b;
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin: 16px 0;
+    font-size: 13px;
+    color: #ccc;
+  }
+  .callout.danger { border-left-color: #ff5252; background: #2a1818; }
+  .callout.tip { border-left-color: #66bb6a; background: #182a1c; }
+  .callout.note { border-left-color: #ffd54f; background: #2a2618; }
+  .callout b { color: #fff; }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+  th, td { border: 1px solid #2a3441; padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: #16202b; color: #ffd54f; }
+  td.good { color: #81c784; }
+  td.bad { color: #ff8a80; }
+
+  .diagram {
+    background: #0f1419;
+    border: 1px dashed #2a3441;
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin: 16px 0;
+    font-family: 'Consolas', monospace;
+    font-size: 12px;
+    color: #b3e5fc;
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+
+  .step {
+    border: 1px solid #2a3441;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 10px 0;
+    background: #16202b;
+  }
+  .step b { color: #ffd54f; }
+
+  .term-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 6px 16px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .term-grid .k { color: #ffd54f; font-weight: bold; }
+  .term-grid .v { color: #ccc; }
+
+  .footer {
+    text-align: center;
+    color: #555;
+    font-size: 12px;
+    margin-top: 40px;
+    padding: 20px 0;
+    border-top: 1px solid #2a3441;
+  }
+
+  @media print {
+    body { background: #fff; color: #000; padding: 0; }
+    .cover, .section, .toc { background: #fff; border: 1px solid #ccc; color: #000; page-break-inside: avoid; }
+    .cover { background: #f5f5f5; }
+    .section h2, .cover h1, .toc h2 { color: #0277bd; }
+    .section h3, .cover .chapter { color: #c77800; }
+    .section h4 { color: #2e7d32; }
+    .section p, .section li, .toc li { color: #333; }
+    .section b, .section strong { color: #000; background: #fff7c2; padding: 0 2px; }
+    pre { background: #f5f5f5; color: #000; border-left-color: #2e7d32; }
+    pre.java { color: #5d4037; border-left-color: #d84315; }
+    code { background: #eee; color: #c77800; }
+    .callout { background: #f5f5f5; color: #333; }
+    .callout.danger { background: #ffebee; }
+    .callout.tip { background: #e8f5e9; }
+    .callout.note { background: #fff8e1; }
+    th { background: #fafafa; color: #c77800; }
+    th, td { border-color: #ccc; }
+    .diagram { background: #fafafa; color: #333; border-color: #ccc; }
+    .step { background: #fafafa; border-color: #ccc; }
+    .term-grid .k { color: #c77800; }
+    .term-grid .v { color: #333; }
+    .footer { color: #888; border-top-color: #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+<!-- 표지 -->
+<div class="cover">
+  <div class="chapter">CAREER · ROADMAP</div>
+  <h1>🚀 백엔드 + AI 활용 개발자 로드맵</h1>
+  <p style="color:#aaa; font-size:14px;">기본기 완성부터 AI 활용 백엔드로 가는 길</p>
+  <div class="goals">
+    <h3>📚 이 문서를 다 읽고 나면</h3>
+    <ul>
+      <li>백엔드 프로젝트의 <b>파일 구조와 유기적 관계</b>를 이해한다</li>
+      <li>레이어별로 코드를 <b>어떤 형식</b>으로 써야 하는지 안다</li>
+      <li>면접에 자주 나오는 <b>핵심 용어</b>를 자기 말로 설명할 수 있다</li>
+      <li>AI 활용 백엔드 개발자가 되려면 <b>무엇을 / 어떤 순서로</b> 공부할지 안다</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 목차 -->
+<div class="toc">
+  <h2>📑 목차</h2>
+  <ol>
+    <li><a href="#s1">백엔드 기본기 — 파일 구조와 유기적 관계</a></li>
+    <li><a href="#s2">DB & SQL — 가장 중요한 기초</a></li>
+    <li><a href="#s3">REST API 설계 — 실력차이 나는 영역</a></li>
+    <li><a href="#s4">LLM API 활용 — AI 활용 백엔드의 시작</a></li>
+    <li><a href="#s5">프롬프트 엔지니어링 — 잘 묻는 기술</a></li>
+    <li><a href="#s6">RAG &amp; 벡터 DB — 검색 + LLM</a></li>
+    <li><a href="#s7">에이전트 / 도구 사용 — 자동화 영역</a></li>
+    <li><a href="#s8">AI 이론 — 어디까지 알면 되나</a></li>
+    <li><a href="#s9">종합 학습 로드맵 (3~6개월 플랜)</a></li>
+  </ol>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 1. 백엔드 기본기 -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section" id="s1">
+  <span class="section-num">SECTION 1</span>
+  <h2>백엔드 기본기 — 파일 구조와 유기적 관계</h2>
+
+  <p>백엔드 개발은 결국 <b>"클라이언트의 요청 → 처리 → 응답"</b> 흐름을 코드로 짜는 일이에요.
+  Spring 기준으로 <b>표준 폴더 구조</b>가 거의 정해져 있고, 회사 거의 모두가 비슷하게 씁니다.
+  처음부터 이걸 손에 익히면 어딜 가도 코드를 읽을 수 있어요.</p>
+
+  <h3>1.1 표준 프로젝트 구조 (Spring Boot 기준)</h3>
+  <pre class="tree">my-project/
+├── build.gradle                ← 의존성 (Spring, DB 드라이버 등) 정의
+├── settings.gradle
+└── src/
+    ├── main/
+    │   ├── java/com/example/myapp/
+    │   │   ├── MyAppApplication.java     ← 진입점 (@SpringBootApplication)
+    │   │   │
+    │   │   ├── controller/               ← ① HTTP 요청 받기
+    │   │   │   └── UserController.java
+    │   │   │
+    │   │   ├── service/                  ← ② 비즈니스 로직
+    │   │   │   └── UserService.java
+    │   │   │
+    │   │   ├── repository/               ← ③ DB 접근
+    │   │   │   └── UserRepository.java
+    │   │   │
+    │   │   ├── domain/ (또는 entity/)    ← ④ DB 테이블에 매핑되는 객체
+    │   │   │   └── User.java
+    │   │   │
+    │   │   ├── dto/                      ← ⑤ 요청/응답 전용 객체
+    │   │   │   ├── UserCreateRequest.java
+    │   │   │   └── UserResponse.java
+    │   │   │
+    │   │   ├── config/                   ← Spring 설정 (보안, CORS 등)
+    │   │   │   └── SecurityConfig.java
+    │   │   │
+    │   │   └── exception/                ← 공통 예외 처리
+    │   │       └── GlobalExceptionHandler.java
+    │   │
+    │   └── resources/
+    │       ├── application.yml           ← 환경 설정 (DB URL, 포트 등)
+    │       └── static/, templates/
+    │
+    └── test/                             ← 단위/통합 테스트</pre>
+
+  <div class="callout note">
+    💡 <b>핵심 통찰</b>: 이건 <b>"역할별로 폴더를 나눠놓은 것"</b>이에요.
+    각 폴더는 한 가지 책임만 가집니다 — <b>SRP(Single Responsibility Principle)</b>의 적용.
+  </div>
+
+  <h3>1.2 각 레이어가 하는 일</h3>
+  <table>
+    <thead>
+      <tr><th>레이어</th><th>역할</th><th>무엇을 하면 안 되는가</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Controller</b></td>
+        <td>HTTP 요청을 받고 → Service 호출 → 응답 반환. URL 매핑 담당.</td>
+        <td class="bad">비즈니스 로직 X, DB 직접 접근 X</td>
+      </tr>
+      <tr>
+        <td><b>Service</b></td>
+        <td>실제 비즈니스 로직. 트랜잭션 경계. 여러 Repository 조합.</td>
+        <td class="bad">HTTP 관련 코드 X (Request/Response 직접 다루지 마)</td>
+      </tr>
+      <tr>
+        <td><b>Repository</b></td>
+        <td>DB와 대화. SQL/JPA 쿼리만.</td>
+        <td class="bad">비즈니스 로직 X</td>
+      </tr>
+      <tr>
+        <td><b>Entity</b></td>
+        <td>DB 테이블 1:1 매핑 객체. <code>@Entity</code> 붙음.</td>
+        <td class="bad">외부 API로 그대로 노출 X</td>
+      </tr>
+      <tr>
+        <td><b>DTO</b></td>
+        <td>요청/응답 전용 객체. Entity와 분리.</td>
+        <td class="bad">DB 매핑 X</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>1.3 요청 한 번이 어떻게 흐르는가</h3>
+  <p>가장 중요한 그림이에요. 이 흐름이 머리에 박혀야 합니다.</p>
+
+  <div class="diagram">
+[클라이언트]
+   │  POST /api/users  { "name": "철수", "email": "..." }
+   ▼
+┌──────────────────┐
+│  UserController  │  ① HTTP 요청 수신, JSON → DTO 변환
+│  (@RestController)│   요청 검증 (@Valid)
+└────────┬─────────┘
+         │ userService.createUser(dto)
+         ▼
+┌──────────────────┐
+│   UserService    │  ② 비즈니스 로직
+│   (@Service)     │   - 이메일 중복 체크
+│                  │   - 비밀번호 암호화
+└────────┬─────────┘   - DTO → Entity 변환
+         │ userRepository.save(user)
+         ▼
+┌──────────────────┐
+│ UserRepository   │  ③ DB INSERT 실행
+│ (@Repository)    │
+└────────┬─────────┘
+         │ User entity 반환
+         ▲
+   Service에서 → DTO(UserResponse)로 변환
+         ▲
+   Controller가 응답 JSON 반환
+         ▲
+[클라이언트] 200 OK { "id": 1, "name": "철수" }</div>
+
+  <h3>1.4 실제 코드로 보기 (회원 생성 예시)</h3>
+
+  <h4>① Entity — DB 테이블 매핑</h4>
+  <pre class="java">// User.java — 'users' 테이블과 1:1 매핑
+@Entity
+@Table(name = "users")
+@Getter
+@NoArgsConstructor
+public class User {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private String password;
+
+    private String name;
+
+    public User(String email, String password, String name) {
+        this.email = email;
+        this.password = password;
+        this.name = name;
+    }
+}</pre>
+
+  <h4>② DTO — 외부와 주고받는 형태</h4>
+  <pre class="java">// 요청용 DTO (클라이언트 → 서버)
+public record UserCreateRequest(
+    @Email String email,
+    @NotBlank @Size(min=8) String password,
+    @NotBlank String name
+) {}
+
+// 응답용 DTO (서버 → 클라이언트, 비밀번호 노출 X)
+public record UserResponse(Long id, String email, String name) {
+    public static UserResponse from(User user) {
+        return new UserResponse(user.getId(), user.getEmail(), user.getName());
+    }
+}</pre>
+
+  <h4>③ Repository — DB 접근</h4>
+  <pre class="java">// JpaRepository만 상속하면 기본 CRUD 자동 제공
+public interface UserRepository extends JpaRepository&lt;User, Long&gt; {
+    Optional&lt;User&gt; findByEmail(String email);  // 메서드 이름만으로 쿼리 생성됨
+    boolean existsByEmail(String email);
+}</pre>
+
+  <h4>④ Service — 비즈니스 로직</h4>
+  <pre class="java">@Service
+@RequiredArgsConstructor  // final 필드 생성자 자동 생성 → DI
+@Transactional
+public class UserService {
+
+    private final UserRepository userRepository;        // ← 의존성 주입 받음
+    private final PasswordEncoder passwordEncoder;
+
+    public UserResponse createUser(UserCreateRequest req) {
+        // 1. 검증
+        if (userRepository.existsByEmail(req.email())) {
+            throw new DuplicateEmailException(req.email());
+        }
+        // 2. Entity 생성 + 비밀번호 암호화
+        User user = new User(
+            req.email(),
+            passwordEncoder.encode(req.password()),
+            req.name()
+        );
+        // 3. 저장
+        User saved = userRepository.save(user);
+        // 4. Entity → DTO 변환해서 반환
+        return UserResponse.from(saved);
+    }
+}</pre>
+
+  <h4>⑤ Controller — HTTP 요청 받기</h4>
+  <pre class="java">@RestController
+@RequestMapping("/api/users")
+@RequiredArgsConstructor
+public class UserController {
+
+    private final UserService userService;
+
+    @PostMapping
+    public ResponseEntity&lt;UserResponse&gt; create(
+        @Valid @RequestBody UserCreateRequest request
+    ) {
+        UserResponse response = userService.createUser(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+}</pre>
+
+  <h3>1.5 유기적 관계 — "누가 누구를 알고 있는가"</h3>
+
+  <div class="diagram">
+[의존성 방향: 위→아래로만 흐른다]
+
+     Controller
+        │ knows
+        ▼
+      Service
+        │ knows
+        ▼
+    Repository
+        │ knows
+        ▼
+      Entity / DB
+
+❌ 절대 거꾸로 의존하면 안 됨 (Service가 Controller를 import 한다? 코드 냄새!)
+✅ DTO는 Controller ↔ Service 사이에서 흐름
+✅ Entity는 Service ↔ Repository 사이에서 흐름</div>
+
+  <div class="callout tip">
+    🎯 <b>핵심 규칙</b>: <b>"DTO와 Entity를 섞지 말 것"</b>.
+    Entity는 DB의 모습 그대로니까 비밀번호 같은 민감 필드가 다 들어있음.
+    Controller에서 Entity를 그대로 응답하면 그게 통째로 노출됨. <b>반드시 DTO로 변환</b>.
+  </div>
+
+  <h3>1.6 코드 작성 규칙 (반드시 지키면 좋은 것들)</h3>
+  <ol>
+    <li><b>네이밍 규칙</b> — 클래스는 명사(<code>UserService</code>), 메서드는 동사로 시작(<code>createUser</code>, <code>findById</code>)</li>
+    <li><b>레이어 침범 금지</b> — Controller가 Repository를 직접 호출하면 코드 냄새. 무조건 Service 거치기</li>
+    <li><b>final + 생성자 주입</b> — 필드 주입(<code>@Autowired</code>) 대신 생성자 주입을 써라. 테스트 쉽고 불변 보장</li>
+    <li><b>@Transactional 위치</b> — Service에 붙이는 게 표준. Repository에는 X</li>
+    <li><b>예외는 전역 처리기로</b> — <code>@RestControllerAdvice</code> 로 모아서 처리. 각 Controller에서 try-catch 떡칠 금지</li>
+    <li><b>로그는 SLF4J(<code>log.info</code>)</b> — <code>System.out.println</code> 절대 금지</li>
+    <li><b>한 메서드는 한 가지 일만</b> — 메서드가 50줄 넘으면 쪼개라</li>
+  </ol>
+
+  <h3>1.7 실습 추천 — 토이 프로젝트 1개</h3>
+  <p>이론 100번 보는 것보다 <b>작은 프로젝트 1개</b>가 백 배 효과 큽니다.</p>
+  <div class="step">
+    <b>추천: "할일 관리 API"</b> 또는 <b>"미니 블로그 API"</b><br>
+    필수 기능:
+    <ul style="margin-top:6px;">
+      <li>회원가입 / 로그인 (JWT)</li>
+      <li>글 작성 / 조회 / 수정 / 삭제 (CRUD)</li>
+      <li>댓글 (1:N 관계)</li>
+      <li>좋아요 (N:M 관계)</li>
+      <li>페이징 / 검색</li>
+    </ul>
+    이 한 프로젝트에 <b>Spring, JPA, DB 관계, REST, 보안</b>이 다 들어있음.
+  </div>
+
+  <h3>1.8 꼭 알아야 할 용어</h3>
+  <div class="term-grid">
+    <div class="k">DI (의존성 주입)</div><div class="v">필요한 객체를 밖에서 받아 쓰는 것. Spring이 자동으로 넣어줌</div>
+    <div class="k">IoC (제어의 역전)</div><div class="v">객체 생성/생명주기를 프레임워크가 관리</div>
+    <div class="k">Bean</div><div class="v">Spring이 관리하는 객체 (= <code>@Service</code>, <code>@Component</code> 등)</div>
+    <div class="k">ORM</div><div class="v">객체와 DB 테이블을 매핑 (Java의 JPA, Hibernate)</div>
+    <div class="k">@Transactional</div><div class="v">메서드 안 작업이 모두 성공해야 커밋, 하나라도 실패하면 롤백</div>
+    <div class="k">Lazy / Eager</div><div class="v">연관 엔티티를 언제 로드할지 (지연 / 즉시)</div>
+    <div class="k">N+1 문제</div><div class="v">조회 1번 + 연관 N번 = 쿼리 폭발. <code>fetch join</code>으로 해결</div>
+    <div class="k">DTO</div><div class="v">계층 간 데이터 전송 객체. Entity와 분리 필수</div>
+    <div class="k">Stateless</div><div class="v">서버가 클라이언트 상태를 기억하지 않음 (REST의 원칙)</div>
+    <div class="k">CORS</div><div class="v">다른 출처 요청 허용 정책. 프론트 연동 시 단골 이슈</div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 2. DB & SQL -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section" id="s2">
+  <span class="section-num n2">SECTION 2</span>
+  <h2>DB &amp; SQL — 가장 중요한 기초</h2>
+
+  <p>면접에서 가장 많이 묻고, 실무에서 가장 많이 깨지는 영역.
+  <b>"백엔드 = DB 잘 다루는 사람"</b>이라고 해도 과언이 아니에요.</p>
+
+  <h3>2.1 무엇을 알아야 하나 — 단계별</h3>
+  <ol>
+    <li><b>레벨 1: SQL 기본기</b> — <code>SELECT / INSERT / UPDATE / DELETE</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>GROUP BY</code></li>
+    <li><b>레벨 2: JOIN</b> — INNER / LEFT / RIGHT / OUTER. <b>이게 안 되면 백엔드 못 함</b></li>
+    <li><b>레벨 3: 인덱스</b> — 어떻게 동작하고 언제 타고 언제 안 타는지</li>
+    <li><b>레벨 4: 트랜잭션</b> — ACID, 격리수준(READ COMMITTED 등), 락</li>
+    <li><b>레벨 5: 튜닝</b> — <code>EXPLAIN</code> 으로 실행 계획 읽기, N+1 해결</li>
+  </ol>
+
+  <h3>2.2 면접 단골 개념</h3>
+  <table>
+    <thead><tr><th>개념</th><th>한 줄 설명</th></tr></thead>
+    <tbody>
+      <tr><td><b>인덱스</b></td><td>책의 목차. 빠른 검색을 위해 미리 정렬해놓은 자료구조 (B-Tree)</td></tr>
+      <tr><td><b>트랜잭션</b></td><td>여러 쿼리를 "전부 성공 or 전부 실패"로 묶는 단위</td></tr>
+      <tr><td><b>ACID</b></td><td>원자성/일관성/격리성/지속성 — 트랜잭션 4대 속성</td></tr>
+      <tr><td><b>격리수준</b></td><td>동시에 도는 트랜잭션이 서로 어디까지 보이는가</td></tr>
+      <tr><td><b>락</b></td><td>동시 수정 충돌 방지 메커니즘 (낙관/비관 락)</td></tr>
+      <tr><td><b>정규화</b></td><td>중복 제거하며 테이블 쪼개기 (1NF, 2NF, 3NF)</td></tr>
+      <tr><td><b>역정규화</b></td><td>성능 위해 일부러 중복 허용</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.3 실습 추천</h3>
+  <ul>
+    <li><b>HackerRank SQL</b> 또는 <b>LeetCode Database</b> — JOIN/서브쿼리 50문제</li>
+    <li><b>실제 데이터 분석</b> — Kaggle 데이터 받아서 직접 쿼리 짜보기</li>
+    <li><b>NoSQL 한 번 써보기</b> — Redis(캐시), MongoDB(문서) 가볍게</li>
+  </ul>
+
+  <div class="callout danger">
+    ⚠️ <b>흔한 함정</b>: ORM(JPA) 만 쓰다 보면 SQL을 까먹음.
+    면접에서 "이 JPA 코드가 어떤 SQL로 나가요?" 물어보면 답 못함.
+    <b>JPA 쓰더라도 SQL은 별도로 늘 공부</b>해두세요.
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 3. REST API 설계 -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section" id="s3">
+  <span class="section-num n3">SECTION 3</span>
+  <h2>REST API 설계 — 실력차이가 가장 잘 드러나는 영역</h2>
+
+  <p>잘 만든 API는 <b>문서 없이도 직관적</b>이에요. 못 만든 API는 한참 봐도 헷갈리고요.
+  좋은 API 설계 감각이 백엔드 개발자의 격을 결정합니다.</p>
+
+  <h3>3.1 REST 원칙 (꼭 외울 것)</h3>
+  <ul>
+    <li><b>자원(Resource) 중심으로 URL 설계</b> — 행위는 HTTP 메서드로</li>
+    <li><b>URL은 명사, 동사 X</b> — <code>/users</code> O / <code>/getUser</code> X</li>
+    <li><b>복수형 사용</b> — <code>/users/1</code> O / <code>/user/1</code> X</li>
+    <li><b>상태코드를 정확히</b> — 200, 201, 204, 400, 401, 403, 404, 409, 500</li>
+    <li><b>무상태(Stateless)</b> — 매 요청이 독립적이어야 함</li>
+  </ul>
+
+  <h3>3.2 좋은 API vs 나쁜 API</h3>
+  <table>
+    <thead><tr><th>작업</th><th class="bad">❌ 나쁜 예</th><th class="good">✅ 좋은 예</th></tr></thead>
+    <tbody>
+      <tr><td>회원 조회</td><td>GET /getUser?id=1</td><td>GET /users/1</td></tr>
+      <tr><td>회원 생성</td><td>POST /createUser</td><td>POST /users</td></tr>
+      <tr><td>회원 삭제</td><td>POST /deleteUser/1</td><td>DELETE /users/1</td></tr>
+      <tr><td>회원의 글 목록</td><td>GET /getPostsByUser?id=1</td><td>GET /users/1/posts</td></tr>
+      <tr><td>검색</td><td>POST /search { keyword }</td><td>GET /posts?q=keyword</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.3 HTTP 상태코드 — 자주 쓰는 것만</h3>
+  <div class="term-grid">
+    <div class="k">200 OK</div><div class="v">조회/수정 성공</div>
+    <div class="k">201 Created</div><div class="v">생성 성공 (POST 응답)</div>
+    <div class="k">204 No Content</div><div class="v">삭제 성공 (응답 본문 없음)</div>
+    <div class="k">400 Bad Request</div><div class="v">요청 형식 오류 (검증 실패)</div>
+    <div class="k">401 Unauthorized</div><div class="v">로그인 필요</div>
+    <div class="k">403 Forbidden</div><div class="v">권한 없음</div>
+    <div class="k">404 Not Found</div><div class="v">리소스 없음</div>
+    <div class="k">409 Conflict</div><div class="v">중복 (이메일 등)</div>
+    <div class="k">500 Internal Error</div><div class="v">서버 버그</div>
+  </div>
+
+  <h3>3.4 추가로 알면 좋은 것</h3>
+  <ul>
+    <li><b>API 문서화 자동화</b> — Swagger / SpringDoc OpenAPI</li>
+    <li><b>버저닝</b> — <code>/api/v1/users</code></li>
+    <li><b>페이징</b> — <code>?page=0&size=20</code> + 응답에 total 포함</li>
+    <li><b>오류 응답 표준화</b> — <code>{ "code": "DUPLICATE_EMAIL", "message": "..." }</code></li>
+  </ul>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 4. LLM API 활용 -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section" id="s4">
+  <span class="section-num n4">SECTION 4</span>
+  <h2>LLM API 활용 — AI 활용 백엔드의 시작</h2>
+
+  <p>2025~2026 채용 시장의 가장 큰 변화: <b>"LLM API를 자기 서비스에 녹일 줄 아는 백엔드"</b> 수요 폭증.
+  여기서부터 본격적으로 차별화가 시작돼요.</p>
+
+  <h3>4.1 무엇을 배워야 하나</h3>
+  <ol>
+    <li><b>OpenAI / Anthropic API 기본 호출</b> — Chat Completions, Messages</li>
+    <li><b>스트리밍(Streaming)</b> — 토큰 단위로 점점 표시 (ChatGPT 같은 UX)</li>
+    <li><b>구조화 출력</b> — JSON 강제, Function Calling, Tool Use</li>
+    <li><b>토큰과 비용</b> — 토큰 == 비용. 어떻게 줄이나</li>
+    <li><b>프롬프트 캐싱</b> — 같은 컨텍스트 재사용 → 비용 90% 절감</li>
+    <li><b>에러/재시도</b> — 429(rate limit), 503, 타임아웃 핸들링</li>
+  </ol>
+
+  <h3>4.2 핵심 용어</h3>
+  <div class="term-grid">
+    <div class="k">LLM</div><div class="v">Large Language Model. GPT, Claude, Gemini 같은 거대 언어 모델</div>
+    <div class="k">토큰(Token)</div><div class="v">텍스트의 처리 단위. 영어 기준 단어 1개 ≈ 1.3 토큰</div>
+    <div class="k">컨텍스트 윈도우</div><div class="v">한 번에 모델이 보는 텍스트 양 한계 (예: 200K)</div>
+    <div class="k">System Prompt</div><div class="v">모델의 역할/규칙을 정의하는 초기 지시</div>
+    <div class="k">Temperature</div><div class="v">출력의 무작위성. 0=결정적, 1=창의적</div>
+    <div class="k">Function Calling</div><div class="v">모델이 함수를 호출하라고 알려주는 기능</div>
+    <div class="k">Tool Use</div><div class="v">모델이 외부 도구(API, DB)를 쓸 수 있게 함</div>
+    <div class="k">Streaming</div><div class="v">응답을 한 번에 받지 않고 토큰 단위로 흘려 받음</div>
+    <div class="k">Prompt Caching</div><div class="v">반복되는 컨텍스트를 캐시 → 비용/지연 절감</div>
+  </div>
+
+  <h3>4.3 실습 추천</h3>
+  <ul>
+    <li><b>실습 1</b>: Spring Boot + OpenAI/Anthropic API → 챗봇 REST API 만들기</li>
+    <li><b>실습 2</b>: 스트리밍 응답을 SSE(Server-Sent Events)로 클라이언트에 흘리기</li>
+    <li><b>실습 3</b>: PDF 업로드 → 요약/QA API (Function Calling 활용)</li>
+    <li><b>실습 4</b>: 비용 모니터링 — 토큰 사용량/요청 수 로깅</li>
+  </ul>
+
+  <div class="callout tip">
+    🎯 <b>"LLM 호출 = 또 하나의 외부 API"</b> 라고 생각하면 마음이 편함.
+    이미 결제 API, 메일 API 다뤄봤다면 LLM API도 같은 패턴 — 호출 / 응답 / 에러 처리.
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 5. 프롬프트 엔지니어링 -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section" id="s5">
+  <span class="section-num n5">SECTION 5</span>
+  <h2>프롬프트 엔지니어링 — 잘 묻는 기술</h2>
+
+  <p>같은 모델이라도 <b>어떻게 묻느냐</b>에 따라 출력 품질이 천지차이.
+  이건 코딩보다 "글쓰기 + 설계" 에 가까운 영역이에요.</p>
+
+  <h3>5.1 핵심 기법</h3>
+  <table>
+    <thead><tr><th>기법</th><th>설명</th><th>언제 쓰나</th></tr></thead>
+    <tbody>
+      <tr><td><b>Role Prompting</b></td><td>"너는 ... 전문가야"로 역할 부여</td><td>거의 항상</td></tr>
+      <tr><td><b>Few-shot</b></td><td>예시 2~5개를 같이 줌</td><td>형식 일관성 필요</td></tr>
+      <tr><td><b>Chain of Thought</b></td><td>"단계별로 생각해" 추가</td><td>추론/수학</td></tr>
+      <tr><td><b>Structured Output</b></td><td>JSON 스키마 강제</td><td>API 응답으로 쓸 때</td></tr>
+      <tr><td><b>Delimiter</b></td><td>XML 태그 등으로 구간 분리</td><td>긴 컨텍스트</td></tr>
+      <tr><td><b>Constraint</b></td><td>"100자 이내", "한국어로만"</td><td>출력 제어</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 좋은 프롬프트 패턴</h3>
+  <pre>1. 역할 정의 (Role)
+2. 작업 설명 (Task)
+3. 입력 데이터 (Context)
+4. 출력 형식 (Format)
+5. 제약 (Constraints)
+6. 예시 (Examples, 선택)</pre>
+
+  <h3>5.3 실습 추천</h3>
+  <ul>
+    <li><b>같은 작업을 3가지 프롬프트로</b> 짜보고 출력 비교</li>
+    <li><b>"앱 리뷰 → 감정 분류 + 카테고리 분류" JSON 응답</b> 받기</li>
+    <li><b>프롬프트를 코드와 분리</b> 해서 버전 관리 (Git에 .md로)</li>
+  </ul>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 6. RAG & 벡터 DB -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section" id="s6">
+  <span class="section-num n6">SECTION 6</span>
+  <h2>RAG &amp; 벡터 DB — 검색과 LLM의 결합</h2>
+
+  <p><b>RAG(Retrieval-Augmented Generation)</b> = "필요한 정보를 검색해서 LLM에 주고, 그 정보 기반으로 답하게 하기".
+  요즘 사내 챗봇, 문서 QA, 고객지원 챗봇 거의 다 이 패턴이에요.</p>
+
+  <h3>6.1 왜 필요한가</h3>
+  <ul>
+    <li>LLM은 <b>학습 시점 이후의 정보를 모름</b></li>
+    <li>회사 내부 문서/DB 데이터는 <b>모델이 모름</b></li>
+    <li>전부 컨텍스트에 넣으면 <b>비싸고 느림</b></li>
+    <li>→ <b>"관련 부분만 검색해서 컨텍스트에 넣자"</b> 가 RAG</li>
+  </ul>
+
+  <h3>6.2 동작 흐름</h3>
+  <div class="diagram">
+[문서 미리 준비]
+   문서 → 청크 분할 → 임베딩(벡터화) → 벡터 DB 저장
+
+[질문 들어왔을 때]
+   질문 → 임베딩 → 벡터 DB에서 유사 청크 검색
+       → 검색된 청크 + 질문을 LLM에 같이 줌
+       → LLM이 그 청크 기반으로 답변</div>
+
+  <h3>6.3 핵심 용어</h3>
+  <div class="term-grid">
+    <div class="k">임베딩(Embedding)</div><div class="v">텍스트를 벡터(숫자 배열)로 변환. 의미 유사도 계산 가능</div>
+    <div class="k">벡터 DB</div><div class="v">임베딩을 저장/검색하는 DB. Pinecone, Weaviate, pgvector</div>
+    <div class="k">청크(Chunk)</div><div class="v">문서를 작게 쪼갠 단위 (보통 200~500 토큰)</div>
+    <div class="k">유사도 검색</div><div class="v">코사인 유사도 등으로 가까운 벡터 찾기</div>
+    <div class="k">하이브리드 검색</div><div class="v">키워드 + 의미 검색 동시</div>
+    <div class="k">리랭킹</div><div class="v">검색 결과를 다시 순위 매기는 단계</div>
+  </div>
+
+  <h3>6.4 실습 추천</h3>
+  <ul>
+    <li><b>실습 1</b>: 회사 정책 PDF 10개 → 벡터 DB에 넣고 QA 챗봇</li>
+    <li><b>실습 2</b>: <b>pgvector</b>(PostgreSQL 확장)로 가볍게 시작 — 별도 벡터 DB 안 깔아도 됨</li>
+    <li><b>실습 3</b>: 검색 품질 평가 — 정답 데이터셋 만들어서 정확도 측정</li>
+  </ul>
+
+  <div class="callout note">
+    💡 백엔드 입장에서 RAG는 사실 <b>"검색 + API 호출"</b>의 조합.
+    난이도 자체는 높지 않지만, <b>품질 튜닝(청크 크기, 임베딩 모델, 리랭킹)</b>이 진짜 실력.
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 7. 에이전트 / 도구 사용 -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section" id="s7">
+  <span class="section-num n7">SECTION 7</span>
+  <h2>에이전트 / 도구 사용 — 자동화 영역</h2>
+
+  <p>LLM이 단순 답변을 넘어서 <b>"스스로 도구를 골라 쓰며 작업을 수행"</b> 하는 영역.
+  Claude Code, Cursor, GitHub Copilot 같은 도구가 다 이 카테고리.</p>
+
+  <h3>7.1 핵심 개념</h3>
+  <ul>
+    <li><b>Tool Use / Function Calling</b> — 모델이 함수 호출을 결정 → 백엔드가 실행 → 결과 다시 모델에 전달</li>
+    <li><b>에이전트 루프</b> — "생각 → 도구 호출 → 결과 관찰 → 다시 생각" 반복</li>
+    <li><b>MCP (Model Context Protocol)</b> — Anthropic이 만든 도구 연결 표준</li>
+    <li><b>오케스트레이션</b> — 여러 에이전트/도구를 연결 (LangGraph, CrewAI)</li>
+  </ul>
+
+  <h3>7.2 어떤 걸 만들 수 있나</h3>
+  <ul>
+    <li>이메일 자동 분류 + 답장 초안 작성</li>
+    <li>고객 문의 → 내부 DB 조회 → 답변 자동 생성</li>
+    <li>로그 이상 감지 → 원인 분석 → Slack 알림</li>
+    <li>이슈 받으면 → 코드 수정 PR 자동 생성</li>
+  </ul>
+
+  <h3>7.3 도구/프레임워크</h3>
+  <ul>
+    <li><b>LangChain / LangGraph</b> — 가장 유명한 오케스트레이션 프레임워크</li>
+    <li><b>Anthropic SDK + Tool Use</b> — 가장 깔끔한 1차 구현</li>
+    <li><b>MCP 서버</b> — 도구를 표준 방식으로 연결</li>
+  </ul>
+
+  <div class="callout tip">
+    🎯 <b>입문 추천</b>: 거창한 프레임워크 가기 전에,
+    <b>Anthropic SDK Tool Use 만으로 간단한 에이전트 1개</b>를 먼저 만들어보세요.
+    그래야 프레임워크가 뭘 추상화해주는지 보입니다.
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 8. AI 이론 -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section" id="s8">
+  <span class="section-num">SECTION 8</span>
+  <h2>AI 이론 — 어디까지 알면 되나</h2>
+
+  <p>활용형 개발자는 <b>"왜 이게 동작하는지 직관"</b> 정도만 알면 충분합니다.
+  논문 읽고 수식 풀 필요 X.</p>
+
+  <h3>8.1 알면 좋은 것 (선택)</h3>
+  <ul>
+    <li><b>Transformer 구조</b> — Attention이 뭔지 큰 그림만</li>
+    <li><b>임베딩</b> — 텍스트가 벡터로 어떻게 변환되는지의 직관</li>
+    <li><b>토큰화(Tokenization)</b> — BPE, WordPiece가 뭔지 개념만</li>
+    <li><b>파인튜닝 vs 프롬프팅</b> — 언제 뭘 선택할지의 판단 기준</li>
+    <li><b>RLHF</b> — 왜 LLM이 사람처럼 답변하는지의 원리</li>
+    <li><b>모델 종류</b> — Foundation / Instruct / Reasoning 모델 차이</li>
+  </ul>
+
+  <h3>8.2 학습 자료 추천</h3>
+  <ul>
+    <li>유튜브: <b>3Blue1Brown - "Neural Network" 시리즈</b> (직관 최고)</li>
+    <li>유튜브: <b>Andrej Karpathy - "GPT from scratch"</b> (꽤 깊이)</li>
+    <li>책: <b>Hands-on Large Language Models</b> (Jay Alammar)</li>
+  </ul>
+
+  <div class="callout danger">
+    ⚠️ <b>함정</b>: AI 이론에 깊이 들어가면 끝이 없음.
+    활용형 개발자 목표라면 <b>"이론 20% / 활용 80%"</b> 비율을 지키세요.
+    이론 공부 너무 오래하면 정작 만든 게 없어서 면접에서 보여줄 게 없어집니다.
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- 9. 종합 로드맵 -->
+<!-- ════════════════════════════════════════════ -->
+<div class="section" id="s9">
+  <span class="section-num">SECTION 9</span>
+  <h2>종합 학습 로드맵 (3~6개월)</h2>
+
+  <h3>📅 월별 추천 플랜</h3>
+
+  <h4>Month 1 — 백엔드 기본기 다지기</h4>
+  <ul>
+    <li>Spring Boot + JPA 기초 강의 1회독</li>
+    <li>SQL 100문제 (HackerRank/LeetCode)</li>
+    <li><b>토이 프로젝트 1개 시작</b>: 미니 블로그 API</li>
+    <li>Git 기본기 + GitHub에 코드 푸시 습관화</li>
+  </ul>
+
+  <h4>Month 2 — 토이 프로젝트 완성 + REST/보안</h4>
+  <ul>
+    <li>회원가입/로그인(JWT), CRUD, 댓글, 좋아요 구현 완료</li>
+    <li>Swagger 문서화</li>
+    <li>예외 처리 / 로깅 표준화</li>
+    <li>테스트 코드 (단위 + 통합)</li>
+  </ul>
+
+  <h4>Month 3 — 인프라 + 배포</h4>
+  <ul>
+    <li>Docker로 앱 컨테이너화 → DockerHub push</li>
+    <li>AWS EC2 / 가벼운 PaaS(Render, Railway)에 배포</li>
+    <li>GitHub Actions로 CI/CD 1개 만들기</li>
+    <li><b>k8s 입문</b> (study_k8s 활용 — Phase 1까지)</li>
+  </ul>
+
+  <h4>Month 4 — AI 활용 시작</h4>
+  <ul>
+    <li>OpenAI / Anthropic API 기본 호출 익히기</li>
+    <li>기존 토이 프로젝트에 <b>AI 기능 1개 추가</b> (글 요약, 자동 태그 등)</li>
+    <li>스트리밍 + Function Calling 실습</li>
+    <li>프롬프트 엔지니어링 기법 적용</li>
+  </ul>
+
+  <h4>Month 5 — RAG 프로젝트</h4>
+  <ul>
+    <li>PDF/문서 QA 챗봇 만들기 (pgvector + Spring)</li>
+    <li>임베딩, 청크, 검색 품질 튜닝 경험</li>
+    <li>모니터링 + 비용 추적</li>
+  </ul>
+
+  <h4>Month 6 — 에이전트 + 포트폴리오 마무리</h4>
+  <ul>
+    <li>Tool Use 활용한 간단한 에이전트 1개</li>
+    <li>전체 프로젝트 README / 아키텍처 다이어그램 정리</li>
+    <li>블로그/노션에 학습 기록 정리 (면접 자료)</li>
+    <li>이력서 + GitHub 정돈</li>
+  </ul>
+
+  <h3>💼 취업 시 어필 포인트</h3>
+  <ol>
+    <li><b>"백엔드 기본기 탄탄"</b> — 토이 프로젝트 코드 품질로 증명</li>
+    <li><b>"AI를 단순 호출이 아니라 서비스에 녹였다"</b> — 비즈니스 문제 해결 사례</li>
+    <li><b>"비용/성능을 고민했다"</b> — 토큰 사용량, 캐싱, 모델 선택 근거</li>
+    <li><b>"운영까지 해봤다"</b> — Docker, CI/CD, 모니터링 경험</li>
+  </ol>
+
+  <h3>🎯 면접 단골 질문 대비</h3>
+  <table>
+    <thead><tr><th>분야</th><th>질문 예시</th></tr></thead>
+    <tbody>
+      <tr><td>Java/Spring</td><td>DI가 뭐고 왜 좋은지 / @Transactional 동작 원리</td></tr>
+      <tr><td>JPA</td><td>N+1 문제 / 영속성 컨텍스트 / fetch type</td></tr>
+      <tr><td>DB</td><td>인덱스 동작 / 트랜잭션 격리수준 / JOIN 종류</td></tr>
+      <tr><td>HTTP/REST</td><td>GET/POST 차이 / 멱등성 / 상태코드 선택</td></tr>
+      <tr><td>AI</td><td>RAG 동작 흐름 / 토큰 비용 줄이는 법 / Hallucination 대처</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout tip">
+    🌟 <b>최종 조언</b>:
+    <ul style="margin-top:8px;">
+      <li><b>코드는 GitHub에, 글은 블로그에</b> — 안 보이면 안 한 것</li>
+      <li><b>작은 거 끝까지 마무리</b> — 큰 거 시작만 하지 말고</li>
+      <li><b>"왜?"를 항상 적기</b> — 면접관은 "이걸 왜 이렇게 했어요?"를 묻는다</li>
+      <li><b>AI 도구도 적극 활용</b> — Claude Code, Cursor 쓰는 자체가 어필 포인트</li>
+    </ul>
+  </div>
+</div>
+
+<div class="footer">
+  Backend + AI Roadmap · study_k8s/docs · 2026
+</div>
+
+</div> <!-- /page -->
+
+</body>
+</html>

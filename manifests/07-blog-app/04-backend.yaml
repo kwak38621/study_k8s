@@ -1,0 +1,95 @@
+# ── 백엔드: Deployment + Service ──
+#  Deployment = 무상태 앱의 Pod를 원하는 개수만큼 유지/교체 관리
+#  Service    = 여러 Pod 앞단의 고정 진입점(내부 로드밸런서) + DNS 'backend'
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: blog
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: blog-backend:1.0
+          imagePullPolicy: IfNotPresent     # 로컬 빌드 이미지 사용 (레지스트리 pull 안 함)
+          ports:
+            - containerPort: 8080
+          env:
+            # ConfigMap에서 DB 주소
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: backend-config
+                  key: SPRING_DATASOURCE_URL
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: backend-config
+                  key: REDIS_HOST
+            # mysql-secret에서 DB 계정 (재사용)
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_USER
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_PASSWORD
+            # backend-secret에서 JWT 시크릿
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secret
+                  key: JWT_SECRET
+            - name: UPLOAD_DIR
+              value: "/data/uploads"
+          volumeMounts:
+            - name: uploads
+              mountPath: /data/uploads
+          # liveness: 포트만 열려있으면 "살아있음" (DB 일시 장애로 죽이지 않게 TCP 검사)
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 15
+          # readiness: 공개 API가 200 줄 때만 트래픽 받음 (DB 연결까지 완료된 상태)
+          readinessProbe:
+            httpGet:
+              path: /api/posts
+              port: 8080
+            initialDelaySeconds: 25
+            periodSeconds: 10
+          # HPA가 CPU 사용률을 계산하려면 requests.cpu가 반드시 있어야 함
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "384Mi"
+            limits:
+              memory: "768Mi"
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: uploads-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: blog
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 8080
+      targetPort: 8080

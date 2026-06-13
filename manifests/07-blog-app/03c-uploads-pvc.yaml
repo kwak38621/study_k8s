@@ -1,0 +1,11 @@
+# 업로드 이미지 영속 저장용 PVC (ReadWriteOnce — 백엔드 단일 replica 기준)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uploads-pvc
+  namespace: blog
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

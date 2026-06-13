@@ -1,0 +1,6 @@
+apiVersion: v2
+name: blog-app
+description: Spring Boot + React + MySQL + Redis 블로그를 쿠버네티스에 배포하는 Helm 차트
+type: application
+version: 0.1.0          # 차트 버전
+appVersion: "1.0"      # 앱(이미지) 버전

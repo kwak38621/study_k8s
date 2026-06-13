@@ -1,0 +1,52 @@
+# ── 기본 값 (dev/prod에서 일부만 덮어씀) ──
+
+backend:
+  image: blog-backend:1.0
+  pullPolicy: IfNotPresent
+  replicas: 1
+  resources:
+    requests: { cpu: "200m", memory: "384Mi" }
+    limits: { memory: "768Mi" }
+
+frontend:
+  image: blog-frontend:1.0
+  pullPolicy: IfNotPresent
+  replicas: 1
+  resources:
+    requests: { cpu: "50m", memory: "64Mi" }
+    limits: { memory: "128Mi" }
+
+mysql:
+  image: mysql:8.0
+  # ⚠️ 학습용 기본값. 운영은 values-prod.yaml 또는 --set/시크릿관리도구로 덮어쓸 것
+  rootPassword: rootpw
+  database: blog
+  user: blog
+  password: blogpw
+  storage: 2Gi
+
+redis:
+  enabled: true
+  image: redis:7-alpine
+
+# 업로드 파일 영속 저장 (PVC). dir은 컨테이너 내 마운트 경로 + UPLOAD_DIR
+uploads:
+  storage: 1Gi
+  dir: /data/uploads
+
+# JWT 서명 키 (운영에선 반드시 교체)
+jwt:
+  secret: "helm-secret-change-me-this-must-be-at-least-32-bytes-long"
+
+# 오토스케일
+hpa:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPU: 50
+
+# 외부 진입
+ingress:
+  enabled: true
+  className: nginx
+  # host: blog.local   # 비우면 모든 호스트(localhost) 매칭

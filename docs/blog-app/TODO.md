@@ -65,6 +65,19 @@
 - [x] 검증: 카운터(좋아요1/댓글2)·인기순 정렬·태그 필터 동작 확인
 - 참고: 비정규화라 기존(이전에 만든) 글의 카운터는 0에서 시작 (신규 액션부터 정확)
 
+## Phase 2.9. 새 기능 (천천히 진행 중)
+- [x] **프로필 수정** — 닉네임 변경(PATCH /api/auth/me) + 비번 변경(PUT /api/auth/me/password, 현재 비번 확인)
+  - User 도메인 메서드(changeNickname/changePassword), DTO 2개, AuthService/Controller, ProfilePage(/profile), 네비 링크
+  - 검증: 닉네임 변경·틀린비번 401·정상 204·새비번 로그인 확인
+- [x] **북마크** — 글 저장/해제 토글(`POST /api/bookmarks/{postId}`) + 상태 조회 + 내 목록(`GET /api/bookmarks`)
+  - Bookmark 엔티티(user↔post unique), Service/Controller, 상세 🔖 버튼 + /bookmarks 페이지 + 네비
+  - 검증: 토글 true/false·상태·목록·미인증 401
+- [x] **알림** — 내 글에 댓글/좋아요 시 작성자에게 알림 생성 (본인 행동 제외)
+  - Notification 엔티티(type/actor/postId/read), Service, Comment·Like 서비스에서 notify() 호출
+  - API: 목록·안읽음수(`/unread-count`)·모두읽음(`POST /read`)
+  - 프론트: 네비 🔔 벨(20초 폴링 뱃지) + /notifications 페이지(진입 시 읽음 처리)
+  - 검증: 댓글+좋아요 알림 2개·본인행동 제외·읽음처리 0 확인
+
 ## Phase 2.8. 대댓글 + 이미지 업로드 ✅
 - [x] 대댓글: Comment self참조(parent), 1단계 깊이(답글의 답글은 평탄화), 중첩 응답
   - 프론트: 댓글별 "답글" 버튼 + 들여쓰기 답글 목록 / 검증: 부모+답글2 중첩 확인

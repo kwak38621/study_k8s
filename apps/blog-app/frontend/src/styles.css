@@ -147,6 +147,16 @@ textarea { min-height: 160px; resize: vertical; }
   background: var(--accent-weak); padding: 9px 12px; border-radius: 8px;
 }
 
+/* ── 알림 벨 뱃지 ── */
+.nav-link.bell { position: relative; }
+.bell .badge {
+  position: absolute; top: -6px; right: -8px;
+  background: var(--danger); color: #fff; font-size: 10px; font-weight: 700;
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.noti.unread { border-left: 3px solid var(--accent); background: var(--accent-weak); }
+
 /* ── 툴바 (검색 + 정렬) ── */
 .toolbar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
 .search-form { display: flex; gap: 8px; flex: 1; min-width: 200px; }

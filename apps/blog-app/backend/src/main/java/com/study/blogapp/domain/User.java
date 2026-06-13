@@ -57,4 +57,16 @@ public class User {
     public void onCreate() {
         this.createdAt = LocalDateTime.now();
     }
+
+    // ── 프로필 변경 도메인 메서드 ──
+
+    // 닉네임 변경
+    public void changeNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+    // 비밀번호 변경 (이미 암호화된 값을 받음 — 암호화는 Service 책임)
+    public void changePassword(String encodedPassword) {
+        this.password = encodedPassword;
+    }
 }

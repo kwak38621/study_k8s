@@ -12,6 +12,7 @@ export default function PostDetailPage() {
   const [post, setPost] = useState(null)
   const [comments, setComments] = useState([])
   const [likeCount, setLikeCount] = useState(0)
+  const [bookmarked, setBookmarked] = useState(false)
   const [newComment, setNewComment] = useState('')
   const [replyTo, setReplyTo] = useState(null)   // 답글 입력창이 열린 댓글 id
   const [replyText, setReplyText] = useState('')
@@ -20,8 +21,19 @@ export default function PostDetailPage() {
   const load = () => {
     client.get(`/api/posts/${id}`).then((res) => { setPost(res.data); setLikeCount(res.data.likeCount) })
     client.get(`/api/posts/${id}/comments`).then((res) => setComments(res.data))
+    // 로그인했으면 내 북마크 상태도 조회
+    if (isLoggedIn) {
+      client.get(`/api/bookmarks/${id}/status`).then((res) => setBookmarked(res.data.bookmarked)).catch(() => {})
+    }
   }
   useEffect(load, [id])
+
+  // 북마크 토글
+  const toggleBookmark = async () => {
+    if (!isLoggedIn) return alert('로그인이 필요해요.')
+    const res = await client.post(`/api/bookmarks/${id}`)
+    setBookmarked(res.data.bookmarked)
+  }
 
   // 좋아요 토글 (로그인 필요) → 응답의 likeCount 반영
   const toggleLike = async () => {
@@ -88,6 +100,7 @@ export default function PostDetailPage() {
         ))}</div>
         <div style={{ marginTop: 16, display: 'flex', gap: 8 }}>
           <button className="btn like-btn" onClick={toggleLike}>❤️ {likeCount}</button>
+          <button className="btn secondary" onClick={toggleBookmark}>{bookmarked ? '🔖 저장됨' : '🔖 저장'}</button>
           {/* 내 글일 때만 수정/삭제 노출 (실제 차단은 백엔드 403이 담당) */}
           {isMine && (
             <>

@@ -1,6 +1,8 @@
 package com.study.blogapp.controller;
 
 import com.study.blogapp.dto.LoginRequest;
+import com.study.blogapp.dto.PasswordChangeRequest;
+import com.study.blogapp.dto.ProfileUpdateRequest;
 import com.study.blogapp.dto.SignupRequest;
 import com.study.blogapp.dto.TokenResponse;
 import com.study.blogapp.dto.UserResponse;
@@ -37,5 +39,24 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<UserResponse> me(Authentication authentication) {
         return ResponseEntity.ok(authService.getMe(authentication.getName()));
+    }
+
+    // 닉네임 변경: PATCH /api/auth/me → 200 (인증 필요)
+    @PatchMapping("/me")
+    public ResponseEntity<UserResponse> updateProfile(
+            @Valid @RequestBody ProfileUpdateRequest request,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(authService.updateProfile(authentication.getName(), request));
+    }
+
+    // 비밀번호 변경: PUT /api/auth/me/password → 204 (인증 필요)
+    @PutMapping("/me/password")
+    public ResponseEntity<Void> changePassword(
+            @Valid @RequestBody PasswordChangeRequest request,
+            Authentication authentication
+    ) {
+        authService.changePassword(authentication.getName(), request);
+        return ResponseEntity.noContent().build();
     }
 }

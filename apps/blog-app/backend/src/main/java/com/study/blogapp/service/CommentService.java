@@ -1,6 +1,7 @@
 package com.study.blogapp.service;
 
 import com.study.blogapp.domain.Comment;
+import com.study.blogapp.domain.NotificationType;
 import com.study.blogapp.domain.Post;
 import com.study.blogapp.domain.User;
 import com.study.blogapp.dto.CommentCreateRequest;
@@ -27,6 +28,7 @@ public class CommentService {
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     // 댓글/답글 작성: 글 + 작성자 확인 후 저장 (parentId 있으면 답글)
     public CommentResponse create(Long postId, CommentCreateRequest req, String authorEmail) {
@@ -46,6 +48,8 @@ public class CommentService {
             saved = commentRepository.save(new Comment(req.content(), post, author));
         }
         post.increaseComment();   // 비정규화 댓글 수 +1 (답글 포함)
+        // 글 작성자에게 댓글 알림 (본인 댓글이면 NotificationService가 알아서 스킵)
+        notificationService.notify(post.getAuthor(), NotificationType.COMMENT, author, post.getId());
         return CommentResponse.leaf(saved);
     }
 

@@ -2,6 +2,8 @@ package com.study.blogapp.service;
 
 import com.study.blogapp.domain.User;
 import com.study.blogapp.dto.LoginRequest;
+import com.study.blogapp.dto.PasswordChangeRequest;
+import com.study.blogapp.dto.ProfileUpdateRequest;
 import com.study.blogapp.dto.SignupRequest;
 import com.study.blogapp.dto.TokenResponse;
 import com.study.blogapp.dto.UserResponse;
@@ -67,5 +69,25 @@ public class AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UnauthorizedException("인증 정보가 올바르지 않습니다."));
         return UserResponse.from(user);
+    }
+
+    // ── 닉네임 변경 ──
+    public UserResponse updateProfile(String email, ProfileUpdateRequest req) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UnauthorizedException("인증 정보가 올바르지 않습니다."));
+        user.changeNickname(req.nickname());   // 더티 체킹으로 자동 UPDATE
+        return UserResponse.from(user);
+    }
+
+    // ── 비밀번호 변경 ──
+    public void changePassword(String email, PasswordChangeRequest req) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UnauthorizedException("인증 정보가 올바르지 않습니다."));
+        // 현재 비밀번호 확인 (틀리면 401)
+        if (!passwordEncoder.matches(req.currentPassword(), user.getPassword())) {
+            throw new UnauthorizedException("현재 비밀번호가 올바르지 않습니다.");
+        }
+        // 새 비밀번호 암호화해서 저장
+        user.changePassword(passwordEncoder.encode(req.newPassword()));
     }
 }

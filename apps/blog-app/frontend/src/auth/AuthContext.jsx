@@ -35,7 +35,13 @@ export function AuthProvider({ children }) {
     setToken(null)
   }
 
-  const value = { token, currentUser, isLoggedIn: !!token, login, logout }
+  // 내 정보 다시 불러오기 (닉네임 변경 후 화면 갱신용)
+  const refreshUser = async () => {
+    const res = await client.get('/api/auth/me')
+    setCurrentUser(res.data)
+  }
+
+  const value = { token, currentUser, isLoggedIn: !!token, login, logout, refreshUser }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

@@ -1,5 +1,6 @@
 package com.study.blogapp.service;
 
+import com.study.blogapp.domain.NotificationType;
 import com.study.blogapp.domain.Post;
 import com.study.blogapp.domain.PostLike;
 import com.study.blogapp.domain.User;
@@ -23,6 +24,7 @@ public class LikeService {
     private final PostLikeRepository postLikeRepository;
     private final PostRepository postRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     // 토글: 이미 눌렀으면 취소, 안 눌렀으면 좋아요
     public LikeResponse toggle(Long postId, String userEmail) {
@@ -43,6 +45,8 @@ public class LikeService {
             postLikeRepository.save(new PostLike(post, user));   // 새로 좋아요
             post.increaseLike();
             liked = true;
+            // 좋아요 누른 경우에만 글 작성자에게 알림 (취소 땐 X, 본인 좋아요는 스킵)
+            notificationService.notify(post.getAuthor(), NotificationType.LIKE, user, post.getId());
         }
 
         return new LikeResponse(liked, post.getLikeCount());
